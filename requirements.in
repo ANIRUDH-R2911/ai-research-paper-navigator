@@ -1,0 +1,22 @@
+
+# AI Research Paper Navigator
+# Runtime dependencies
+# Python 3.12.10
+
+# User interface
+streamlit==1.68.0
+
+# LLM and agent orchestration
+langchain==1.5.2
+langgraph==1.2.25
+
+# Data validation and configuration
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# Academic API integrations
+httpx==0.29.0
+arxiv==4.1.0
+
+# Database
+sqlalchemy==2.1.10

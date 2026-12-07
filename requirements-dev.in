@@ -1,0 +1,13 @@
+
+# Development dependencies
+-r requirements.in
+
+# Testing
+pytest==9.2.0
+pytest-cov==7.1.0
+
+# Code quality
+ruff==0.17.6
+
+# Dependency locking
+pip-tools==7.7.0
