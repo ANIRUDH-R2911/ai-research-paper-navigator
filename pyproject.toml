@@ -1,0 +1,40 @@
+
+[tool.ruff]
+# Python version used by this project
+target-version = "py312"
+
+# Maximum line length
+line-length = 100
+
+# Directories containing Python source code
+src = ["src", "app", "mcp_server", "tests"]
+
+# Exclude generated and environment directories
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "data",
+]
+
+[tool.ruff.lint]
+# E: pycodestyle errors
+# F: Pyflakes
+# I: import sorting
+# UP: modern Python syntax
+# B: common bug-prone patterns
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-ra"
