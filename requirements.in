@@ -9,6 +9,7 @@ streamlit==1.68.0
 # LLM and agent orchestration
 langchain==1.5.2
 langgraph==1.2.25
+langchain-text-splitters==1.2.0
 
 # Data validation and configuration
 pydantic==2.14.4
@@ -20,3 +21,6 @@ arxiv==4.1.0
 
 # Database
 sqlalchemy==2.1.10
+
+# PDF processing
+pypdf==7.3.1
