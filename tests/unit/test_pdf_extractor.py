@@ -16,7 +16,7 @@ def create_paper() -> PaperMetadata:
         title="Sample Research Paper",
     )
 
-def create_pdf(path: Path, page_count: int = 2) -> DownloadResult:
+def create_pdf(path: Path, paper_id, page_count: int = 2) -> DownloadResult:
     writer = PdfWriter()
     for _ in range(page_count):
         writer.add_blank_page(width=612, height=792)
@@ -32,7 +32,7 @@ def create_pdf(path: Path, page_count: int = 2) -> DownloadResult:
         writer.write(pdf_file)
     content = path.read_bytes()
     return DownloadResult(
-        paper_id=uuid4(),
+        paper_id=paper_id,
         pdf_path=path,
         file_size_bytes=len(content),
         sha256=hashlib.sha256(content).hexdigest(),
@@ -41,7 +41,7 @@ def create_pdf(path: Path, page_count: int = 2) -> DownloadResult:
 def test_extracts_all_pdf_pages(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "research.pdf"
-    download_result = create_pdf(pdf_path, page_count=3)
+    download_result = create_pdf(pdf_path, paper.paper_id, page_count=3)
     document = PDFExtractor().extract(paper, download_result)
     assert document.paper_id == paper.paper_id
     assert document.title == paper.title
@@ -53,7 +53,7 @@ def test_extracts_all_pdf_pages(tmp_path):
 def test_blank_pdf_pages_are_marked_empty(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "blank.pdf"
-    download_result = create_pdf(pdf_path, page_count=2)
+    download_result = create_pdf(pdf_path, paper.paper_id, page_count=2)
     document = PDFExtractor().extract(paper, download_result)
     assert all(page.text == "" for page in document.pages)
     assert all(page.is_empty is True for page in document.pages)
@@ -61,7 +61,7 @@ def test_blank_pdf_pages_are_marked_empty(tmp_path):
 def test_extracts_pdf_metadata(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "metadata.pdf"
-    download_result = create_pdf(pdf_path)
+    download_result = create_pdf(pdf_path, paper.paper_id)
     document = PDFExtractor().extract(paper, download_result)
     assert document.pdf_metadata["title"] == "Test PDF Title"
     assert document.pdf_metadata["author"] == "Test Author"
@@ -70,7 +70,7 @@ def test_extracts_pdf_metadata(tmp_path):
 def test_extracts_page_text_and_preserves_page_numbers(tmp_path, monkeypatch):
     paper = create_paper()
     pdf_path = tmp_path / "text.pdf"
-    download_result = create_pdf(pdf_path, page_count=3)
+    download_result = create_pdf(pdf_path, paper.paper_id, page_count=3)
     class FakePage:
         def __init__(self, text):
             self.text = text
