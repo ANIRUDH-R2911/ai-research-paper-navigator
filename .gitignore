@@ -50,3 +50,7 @@ temp/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local PDF evaluation data and generated parser outputs
+data/evaluation_pdfs/
+evaluation/outputs/

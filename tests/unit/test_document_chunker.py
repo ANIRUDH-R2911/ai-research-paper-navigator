@@ -91,7 +91,7 @@ def test_source_metadata_is_preserved():
         "file_name": "test_paper.pdf",
         "document_title": "Test Research Paper",
         "source_provider": "arxiv",
-        "extraction_method": "pypdf",
+        "extraction_method": "docling",
     }
 
 def test_invalid_chunk_size_is_rejected():

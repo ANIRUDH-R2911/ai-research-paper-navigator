@@ -43,7 +43,7 @@ class DocumentChunker:
                             "file_name": document.pdf_path.name,
                             "document_title": document.title,
                             "source_provider": document.source_provider,
-                            "extraction_method": "pypdf",
+                            "extraction_method": "docling",
                         },
                     )
                 )
