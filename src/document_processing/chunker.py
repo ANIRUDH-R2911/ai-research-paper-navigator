@@ -5,6 +5,8 @@ from src.schemas.chunk import DocumentChunk
 
 
 class DocumentChunker:
+    """Create structure-preserving chunks from Docling-extracted elements."""
+
     TEXT_TYPES = {"paragraph", "text", "title", "caption"}
     LIST_TYPES = {"list_item"}
     TABLE_TYPES = {"table"}
