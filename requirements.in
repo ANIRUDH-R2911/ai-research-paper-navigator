@@ -25,3 +25,4 @@ sqlalchemy==2.1.10
 
 # PDF processing
 pypdf==7.3.1
+docling==2.159.0
