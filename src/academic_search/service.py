@@ -6,7 +6,6 @@ from src.academic_search.base import AcademicSearchProvider
 from src.academic_search.openalex import OpenAlexProvider
 from src.schemas.paper import PaperMetadata
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -28,7 +27,7 @@ class AcademicSearchService:
                 results = provider.search(query, max_results=max_results_per_provider)
                 all_papers.extend(results)
 
-            except Exception as exc:
+            except Exception:
                 logger.exception("Academic search provider %s failed.", provider.source_provider)
                 provider_errors.append(provider.source_provider)
 

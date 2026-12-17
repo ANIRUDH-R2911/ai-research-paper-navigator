@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 NonEmptyString = Annotated[str, Field(min_length=1)]
 
+
 class DocumentChunk(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_assignment=True)
     chunk_id: UUID = Field(default_factory=uuid4)

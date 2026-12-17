@@ -1,4 +1,3 @@
-
 import hashlib
 import os
 import time
@@ -9,13 +8,14 @@ from tempfile import NamedTemporaryFile
 import httpx
 
 from src.academic_search.base import PaperMetadata
-from src.document_processing.exceptions import (PDFDownloadError, PDFValidationError)
+from src.document_processing.exceptions import PDFDownloadError, PDFValidationError
 from src.document_processing.models import DownloadResult
 from src.document_processing.storage import PDFStorage
 
 
 class PDFDownloader:
     RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+
     def __init__(
         self,
         storage: PDFStorage | None = None,
@@ -24,7 +24,7 @@ class PDFDownloader:
         max_retries: int = 2,
         retry_backoff_seconds: float = 0.5,
         client: httpx.Client | None = None,
-        ) -> None:
+    ) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be greater than zero.")
         if max_file_size_bytes <= 0:
@@ -56,9 +56,7 @@ class PDFDownloader:
 
         self.storage.ensure_paper_directory(paper.paper_id)
         client_context = (
-            nullcontext(self.client)
-            if self.client is not None
-            else httpx.Client(timeout=self.timeout, follow_redirects=True)
+            nullcontext(self.client) if self.client is not None else httpx.Client(timeout=self.timeout, follow_redirects=True)
         )
         with client_context as active_client:
             for attempt in range(self.max_retries + 1):
@@ -71,10 +69,7 @@ class PDFDownloader:
                     )
                 except httpx.TransportError as exc:
                     if attempt >= self.max_retries:
-                        raise PDFDownloadError(
-                            f"Failed to download PDF after "
-                            f"{attempt + 1} attempts: {paper.title}"
-                        ) from exc
+                        raise PDFDownloadError(f"Failed to download PDF after {attempt + 1} attempts: {paper.title}") from exc
                     time.sleep(self.retry_backoff_seconds * (2**attempt))
         raise PDFDownloadError(f"Unable to download PDF: {paper.title}")
 
@@ -84,7 +79,7 @@ class PDFDownloader:
         pdf_url: str,
         destination: Path,
         paper_id: object,
-        ) -> DownloadResult:
+    ) -> DownloadResult:
         temporary_path: Path | None = None
         try:
             with client.stream("GET", pdf_url) as response:
@@ -100,7 +95,7 @@ class PDFDownloader:
                         declared_size = int(content_length)
                     except ValueError:
                         declared_size = None
-                    if (declared_size is not None and declared_size > self.max_file_size_bytes):
+                    if declared_size is not None and declared_size > self.max_file_size_bytes:
                         raise PDFValidationError("PDF exceeds the configured maximum file size.")
 
                 digest = hashlib.sha256()
@@ -112,7 +107,7 @@ class PDFDownloader:
                     prefix=".paper-",
                     suffix=".part",
                     delete=False,
-                    ) as temporary_file:
+                ) as temporary_file:
                     temporary_path = Path(temporary_file.name)
                     for chunk in response.iter_bytes():
                         if not chunk:
@@ -152,11 +147,7 @@ class PDFDownloader:
             return None
 
         file_size = pdf_path.stat().st_size
-        if (
-            file_size == 0
-            or file_size > self.max_file_size_bytes
-            or not self.is_pdf(pdf_path)
-        ):
+        if file_size == 0 or file_size > self.max_file_size_bytes or not self.is_pdf(pdf_path):
             pdf_path.unlink(missing_ok=True)
             return None
 

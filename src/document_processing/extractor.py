@@ -1,16 +1,16 @@
 import logging
-
-from pypdf import PdfReader
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
+from pypdf import PdfReader
+
 from src.academic_search.base import PaperMetadata
 from src.document_processing.exceptions import PDFExtractionError
-from src.document_processing.models import (DownloadResult, ExtractedDocument, 
-                                            ExtractedElement, ExtractedPage)
+from src.document_processing.models import DownloadResult, ExtractedDocument, ExtractedElement, ExtractedPage
 
 logger = logging.getLogger(__name__)
+
 
 class PDFExtractor:
     def __init__(self, converter: Any | None = None) -> None:
@@ -18,8 +18,9 @@ class PDFExtractor:
 
     def create_converter(self) -> Any:
         from docling.datamodel.base_models import InputFormat
-        from docling.datamodel.pipeline_options import (PdfPipelineOptions, TableStructureOptions)
-        from docling.document_converter import (DocumentConverter, PdfFormatOption)
+        from docling.datamodel.pipeline_options import PdfPipelineOptions, TableStructureOptions
+        from docling.document_converter import DocumentConverter, PdfFormatOption
+
         pipeline_options = PdfPipelineOptions(
             do_ocr=False,
             do_table_structure=True,
@@ -29,11 +30,7 @@ class PDFExtractor:
             document_timeout=180.0,
         )
         pipeline_options.table_structure_options = TableStructureOptions(do_cell_matching=True)
-        return DocumentConverter(
-            format_options={
-                InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)
-            }
-        )
+        return DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)})
 
     def get_converter(self) -> Any:
         if self._converter is None:
@@ -103,7 +100,7 @@ class PDFExtractor:
             hierarchy_level = max(int(level or 0), 0)
             content, caption = self.extract_element_content(item, label, document)
             if label == "section_header" and content:
-                while (section_stack and section_stack[-1][0] >= hierarchy_level):
+                while section_stack and section_stack[-1][0] >= hierarchy_level:
                     section_stack.pop()
                 section_stack.append((hierarchy_level, content))
             section_path = [section_title for _, section_title in section_stack]
@@ -131,11 +128,7 @@ class PDFExtractor:
     def build_pages(page_count: int, elements: list[ExtractedElement]) -> list[ExtractedPage]:
         pages = []
         for page_number in range(1, page_count + 1):
-            page_elements = [
-                element
-                for element in elements
-                if element.page_number == page_number
-            ]
+            page_elements = [element for element in elements if element.page_number == page_number]
             text_parts = []
             for element in page_elements:
                 if element.content:
@@ -172,21 +165,14 @@ class PDFExtractor:
 
             docling_document = conversion_result.document
             elements = self.extract_elements(docling_document)
-            document_page_numbers = [
-                int(page_number)
-                for page_number in docling_document.pages
-            ]
-            element_page_numbers = [
-                element.page_number
-                for element in elements
-                if element.page_number is not None
-            ]
+            document_page_numbers = [int(page_number) for page_number in docling_document.pages]
+            element_page_numbers = [element.page_number for element in elements if element.page_number is not None]
             page_count = max(document_page_numbers + element_page_numbers, default=0)
             if page_count == 0:
                 raise PDFExtractionError("Docling did not return any page information.")
 
             pages = self.build_pages(page_count, elements)
-            pdf_metadata={
+            pdf_metadata = {
                 **self.extract_pdf_metadata(pdf_path),
                 "extraction_engine": "docling",
                 "docling_version": version("docling"),
@@ -209,9 +195,8 @@ class PDFExtractor:
             raise
         except Exception as exc:
             raise PDFExtractionError(
-                f"Failed to extract PDF content with Docling: "
-                f"{paper.title} | {type(exc).__name__}: {exc}"
-                ) from exc
+                f"Failed to extract PDF content with Docling: {paper.title} | {type(exc).__name__}: {exc}"
+            ) from exc
 
     @staticmethod
     def extract_pdf_metadata(pdf_path: Path) -> dict[str, object]:
@@ -226,17 +211,9 @@ class PDFExtractor:
                 "subject": metadata.subject,
                 "creator": metadata.creator,
                 "producer": metadata.producer,
-                "creation_date": (
-                        str(metadata.creation_date)
-                        if metadata.creation_date is not None
-                        else None
-                        ),
-                "modification_date": (
-                    str(metadata.modification_date)
-                    if metadata.modification_date is not None
-                    else None
-                    ),
-               }
+                "creation_date": (str(metadata.creation_date) if metadata.creation_date is not None else None),
+                "modification_date": (str(metadata.modification_date) if metadata.modification_date is not None else None),
+            }
         except Exception:
             logger.warning("Could not read embedded PDF metadata: %s", pdf_path, exc_info=True)
             return {}

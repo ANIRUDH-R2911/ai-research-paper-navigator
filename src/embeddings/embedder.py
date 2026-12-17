@@ -7,17 +7,17 @@ from src.schemas.chunk import DocumentChunk
 
 
 class DocumentEmbedder:
-    Default_Model_Name = "BAAI/bge-small-en-v1.5"
-    Default_Dimensions = 384
-    Query_Instruction = ("Represent this sentence for searching relevant passages: ")
+    DEFAULT_MODEL_NAME = "BAAI/bge-small-en-v1.5"
+    DEFAULT_DIMENSIONS = 384
+    QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 
     def __init__(
         self,
-        model_name: str = Default_Model_Name,
-        dimensions: int = Default_Dimensions,
+        model_name: str = DEFAULT_MODEL_NAME,
+        dimensions: int = DEFAULT_DIMENSIONS,
         device: str = "cpu",
         embeddings: Embeddings | None = None,
-        ) -> None:
+    ) -> None:
         if not model_name.strip():
             raise ValueError("model_name cannot be empty.")
 
@@ -37,6 +37,7 @@ class DocumentEmbedder:
         if self._embeddings is None:
             try:
                 from langchain_huggingface import HuggingFaceEmbeddings
+
                 self._embeddings = HuggingFaceEmbeddings(
                     model_name=self.model_name,
                     model_kwargs={"device": self.device},
@@ -49,10 +50,7 @@ class DocumentEmbedder:
 
     def validate_vector(self, vector: list[float]) -> list[float]:
         if len(vector) != self.dimensions:
-            raise ValueError(
-                f"Expected {self.dimensions} embedding dimensions, "
-                f"received {len(vector)}."
-            )
+            raise ValueError(f"Expected {self.dimensions} embedding dimensions, received {len(vector)}.")
 
         if not all(math.isfinite(value) for value in vector):
             raise ValueError("Embedding contains non-finite values.")
@@ -73,13 +71,10 @@ class DocumentEmbedder:
             raise RuntimeError("Failed to generate document embeddings.") from exc
 
         if len(vectors) != len(chunks):
-            raise ValueError(
-                "The embedding model returned a different number of vectors "
-                "than the number of input chunks."
-            )
+            raise ValueError("The embedding model returned a different number of vectors than the number of input chunks.")
 
         embedded_chunks = []
-        for chunk, vector in zip(chunks, vectors):
+        for chunk, vector in zip(chunks, vectors, strict=True):
             validated_vector = self.validate_vector(vector)
             embedded_chunks.append(
                 EmbeddedChunk(
@@ -98,7 +93,7 @@ class DocumentEmbedder:
         if not query.strip():
             raise ValueError("Query cannot be empty.")
 
-        instructed_query = self.Query_Instruction + query.strip()
+        instructed_query = self.QUERY_INSTRUCTION + query.strip()
         try:
             vector = self.embeddings.embed_query(instructed_query)
         except Exception as exc:

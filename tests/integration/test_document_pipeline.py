@@ -10,8 +10,8 @@ from src.document_processing.exceptions import PDFExtractionError
 from src.document_processing.extractor import PDFExtractor
 from src.document_processing.storage import PDFStorage
 
-
 PDF_URL = "https://example.com/research-paper.pdf"
+
 
 def create_pdf_bytes():
     writer = PdfWriter()
@@ -22,6 +22,7 @@ def create_pdf_bytes():
     writer.write(buffer)
     return buffer.getvalue()
 
+
 def create_paper():
     return PaperMetadata(
         source_provider="arxiv",
@@ -29,8 +30,10 @@ def create_paper():
         pdf_url=PDF_URL,
     )
 
+
 def test_download_and_extract_complete_pipeline(tmp_path):
     pdf_bytes = create_pdf_bytes()
+
     def handler(request):
         return httpx.Response(200, content=pdf_bytes)
 
@@ -54,9 +57,11 @@ def test_download_and_extract_complete_pipeline(tmp_path):
     finally:
         client.close()
 
+
 def test_pipeline_reuses_cached_pdf(tmp_path):
     pdf_bytes = create_pdf_bytes()
     request_count = 0
+
     def handler(request):
         nonlocal request_count
         request_count += 1
@@ -77,8 +82,10 @@ def test_pipeline_reuses_cached_pdf(tmp_path):
     finally:
         client.close()
 
+
 def test_extractor_rejects_download_for_different_paper(tmp_path):
     pdf_bytes = create_pdf_bytes()
+
     def handler(request):
         return httpx.Response(200, content=pdf_bytes)
 

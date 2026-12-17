@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from src.document_processing.models import (DownloadResult, ExtractedDocument, ExtractedPage)
+from src.document_processing.models import DownloadResult, ExtractedDocument, ExtractedPage
 
 
 def test_extracted_page_valid():
@@ -23,9 +23,11 @@ def test_extracted_page_rejects_incorrect_empty_status():
     with pytest.raises(ValidationError):
         ExtractedPage(page_number=1, text="Some content", is_empty=True)
 
+
 def test_extracted_page_rejects_invalid_page_number():
     with pytest.raises(ValidationError):
         ExtractedPage(page_number=0, text="Content", is_empty=False)
+
 
 def test_extracted_document_valid():
     paper_id = uuid4()
@@ -44,6 +46,7 @@ def test_extracted_document_valid():
     assert document.page_count == 2
     assert len(document.pages) == 2
 
+
 def test_extracted_document_rejects_incorrect_page_count():
     with pytest.raises(ValidationError):
         ExtractedDocument(
@@ -54,6 +57,7 @@ def test_extracted_document_rejects_incorrect_page_count():
             page_count=2,
             pages=ExtractedPage(page_number=1, text="Page one", is_empty=False),
         )
+
 
 def test_extracted_document_rejects_non_sequential_pages():
     with pytest.raises(ValidationError):
@@ -69,6 +73,7 @@ def test_extracted_document_rejects_non_sequential_pages():
             ],
         )
 
+
 def test_download_result_valid():
     result = DownloadResult(
         paper_id=uuid4(),
@@ -79,6 +84,7 @@ def test_download_result_valid():
     assert result.file_size_bytes == 1024
     assert result.was_cached is False
 
+
 def test_download_result_rejects_invalid_hash():
     with pytest.raises(ValidationError):
         DownloadResult(
@@ -87,6 +93,7 @@ def test_download_result_rejects_invalid_hash():
             file_size_bytes=1024,
             sha256="invalid-hash",
         )
+
 
 def test_download_result_rejects_zero_file_size():
     with pytest.raises(ValidationError):

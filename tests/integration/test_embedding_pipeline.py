@@ -7,11 +7,11 @@ import pytest
 from src.embeddings import DocumentEmbedder
 from src.schemas.chunk import DocumentChunk
 
-
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_MODEL_INTEGRATION") != "1",
     reason="Set RUN_MODEL_INTEGRATION=1 to run real-model integration tests.",
 )
+
 
 def test_real_embedding_pipeline():
     embedder = DocumentEmbedder()
@@ -19,18 +19,14 @@ def test_real_embedding_pipeline():
         DocumentChunk(
             paper_id=uuid4(),
             chunk_index=0,
-            content=(
-                "Transformer attention mechanisms allow models to focus on relevant information in a sequence."
-            ),
+            content=("Transformer attention mechanisms allow models to focus on relevant information in a sequence."),
             page_number=1,
             source_metadata={"source_provider": "arxiv"},
         ),
         DocumentChunk(
             paper_id=uuid4(),
             chunk_index=1,
-            content=(
-                "Retrieval augmented generation combines information retrieval with language model generation."
-            ),
+            content=("Retrieval augmented generation combines information retrieval with language model generation."),
             page_number=2,
             source_metadata={"source_provider": "openalex"},
         ),
@@ -40,7 +36,7 @@ def test_real_embedding_pipeline():
     assert len(embedded_chunks) == 2
     assert len(query_vector) == 384
 
-    for original, embedded in zip(chunks, embedded_chunks):
+    for original, embedded in zip(chunks, embedded_chunks, strict=True):
         assert embedded.chunk == original
         assert embedded.model_name == "BAAI/bge-small-en-v1.5"
         assert embedded.dimensions == 384

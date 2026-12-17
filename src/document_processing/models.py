@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+
 class ExtractedElement(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_assignment=True)
     element_id: str = Field(min_length=1)
@@ -17,6 +18,7 @@ class ExtractedElement(BaseModel):
     bbox: dict[str, float] | None = None
     source_metadata: dict[str, object] = Field(default_factory=dict)
 
+
 class ExtractedPage(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_assignment=True)
     page_number: int = Field(ge=1)
@@ -29,6 +31,7 @@ class ExtractedPage(BaseModel):
         if self.is_empty != (not self.text.strip()):
             raise ValueError("is_empty must match whether page text is empty.")
         return self
+
 
 class ExtractedDocument(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_assignment=True)
@@ -55,9 +58,10 @@ class ExtractedDocument(BaseModel):
         if len(element_ids) != len(set(element_ids)):
             raise ValueError("Extracted element IDs must be unique.")
         for element in self.elements:
-            if (element.page_number is not None and element.page_number > self.page_count):
+            if element.page_number is not None and element.page_number > self.page_count:
                 raise ValueError("An element cannot reference a page beyond page_count.")
         return self
+
 
 class DownloadResult(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)

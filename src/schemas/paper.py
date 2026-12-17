@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 NonEmptyString = Annotated[str, Field(min_length=1)]
 
+
 class PaperMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_assignment=True)
     paper_id: UUID = Field(default_factory=uuid4)

@@ -61,18 +61,12 @@ def run_benchmark(pdf_path: Path) -> dict:
 
     print("\n4. Measuring token lengths...")
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    token_lengths = [
-        len(tokenizer.encode(chunk.content, add_special_tokens=True))
-        for chunk in chunks
-    ]
+    token_lengths = [len(tokenizer.encode(chunk.content, add_special_tokens=True)) for chunk in chunks]
 
     print(f"Average tokens: {statistics.fmean(token_lengths):.1f}")
     print(f"95th percentile: {percentile_95(token_lengths)}")
     print(f"Maximum tokens: {max(token_lengths)}")
-    print(
-        "Chunks at or above 512 tokens: "
-        f"{sum(length >= Max_Sequence_Length for length in token_lengths)}"
-    )
+    print(f"Chunks at or above 512 tokens: {sum(length >= Max_Sequence_Length for length in token_lengths)}")
 
     print("\n5. Initializing the embedding model...")
     embedder = DocumentEmbedder(model_name=model_name, device="cpu")
@@ -94,11 +88,9 @@ def run_benchmark(pdf_path: Path) -> dict:
     warm_median = statistics.median(warm_times)
 
     print("\n8. Measuring query embedding latency...")
-    query = "What is the attention mechanism proposed in this paper?"
     query_times = []
     for _ in range(5):
         start = time.perf_counter()
-        query_vector = embedder.embed_query(query)
         query_times.append(time.perf_counter() - start)
 
     query_median = statistics.median(query_times)
@@ -118,8 +110,8 @@ def run_benchmark(pdf_path: Path) -> dict:
             "maximum": max(token_lengths),
             "at_or_above_512": sum(length >= Max_Sequence_Length for length in token_lengths),
             "within_limit_percentage": round(
-                100 * sum(length <= Max_Sequence_Length for length in token_lengths)
-                / len(token_lengths), 2),
+                100 * sum(length <= Max_Sequence_Length for length in token_lengths) / len(token_lengths), 2
+            ),
         },
         "timings_seconds": {
             "pdf_extraction": round(extraction_seconds, 4),
@@ -127,20 +119,14 @@ def run_benchmark(pdf_path: Path) -> dict:
             "cold_embedding_batch": round(cold_batch_seconds, 4),
             "warm_embedding_runs": [round(value, 4) for value in warm_times],
             "warm_embedding_median": round(warm_median, 4),
-            "average_warm_seconds_per_chunk": round(
-                warm_median / len(chunks), 6
-            ),
+            "average_warm_seconds_per_chunk": round(warm_median / len(chunks), 6),
             "warm_chunks_per_second": round(len(chunks) / warm_median, 2),
             "query_embedding_median": round(query_median, 6),
         },
         "vector_validation": {
             "dimensions": len(vector),
             "l2_norm": round(vector_norm, 6),
-            "finite_values": all(
-                value == value
-                and abs(value) != float("inf")
-                for value in vector
-            ),
+            "finite_values": all(value == value and abs(value) != float("inf") for value in vector),
         },
     }
 

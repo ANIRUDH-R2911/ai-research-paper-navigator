@@ -19,8 +19,9 @@ def create_download_result(path: Path, paper_id) -> DownloadResult:
     content = b"%PDF-1.4\n% Test PDF fixture\n"
     path.write_bytes(content)
 
-    return DownloadResult(paper_id=paper_id, pdf_path=path, file_size_bytes=len(content),
-                          sha256=hashlib.sha256(content).hexdigest())
+    return DownloadResult(
+        paper_id=paper_id, pdf_path=path, file_size_bytes=len(content), sha256=hashlib.sha256(content).hexdigest()
+    )
 
 
 class FakeItem:
@@ -32,7 +33,7 @@ class FakeItem:
         hierarchy_level: int = 1,
         element_id: str = "/body/test",
         caption: str | None = None,
-        ) -> None:
+    ) -> None:
         self.label = label
         self.text = text
         self.self_ref = element_id
@@ -51,6 +52,7 @@ class FakeItem:
     def caption_text(self, doc) -> str:
         """Return the associated figure or table caption."""
         return self.caption or ""
+
 
 class FakeDoclingDocument:
     pages = {
@@ -97,6 +99,7 @@ class FakeDoclingDocument:
             1,
         )
 
+
 class FakeConversionResult:
     def __init__(self, status="success", errors=None) -> None:
         self.status = status
@@ -115,6 +118,7 @@ class FakeConverter:
 
         return self.result
 
+
 def test_extracts_all_pages_and_preserves_page_numbers(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "research.pdf"
@@ -126,6 +130,7 @@ def test_extracts_all_pages_and_preserves_page_numbers(tmp_path):
     assert document.source_provider == "arxiv"
     assert document.page_count == 2
     assert [page.page_number for page in document.pages] == [1, 2]
+
 
 def test_extracts_structured_elements(tmp_path):
     paper = create_paper()
@@ -140,45 +145,37 @@ def test_extracts_structured_elements(tmp_path):
         "picture",
     ]
 
+
 def test_preserves_section_hierarchy(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "sections.pdf"
     download_result = create_download_result(pdf_path, paper.paper_id)
     document = PDFExtractor(converter=FakeConverter()).extract(paper, download_result)
-    paragraph = next(
-        element
-        for element in document.elements
-        if element.element_type == "paragraph"
-    )
+    paragraph = next(element for element in document.elements if element.element_type == "paragraph")
     assert paragraph.section_path == ["1 Introduction"]
+
 
 def test_extracts_table_content_and_caption(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "table.pdf"
     download_result = create_download_result(pdf_path, paper.paper_id)
     document = PDFExtractor(converter=FakeConverter()).extract(paper, download_result)
-    table = next(
-        element
-        for element in document.elements
-        if element.element_type == "table"
-    )
+    table = next(element for element in document.elements if element.element_type == "table")
     assert "Proposed" in table.content
     assert "95" in table.content
     assert table.caption == "Table 1: Evaluation results"
+
 
 def test_preserves_figure_caption_and_page_provenance(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "figure.pdf"
     download_result = create_download_result(pdf_path, paper.paper_id)
     document = PDFExtractor(converter=FakeConverter()).extract(paper, download_result)
-    figure = next(
-        element
-        for element in document.elements
-        if element.element_type == "picture"
-    )
+    figure = next(element for element in document.elements if element.element_type == "picture")
     assert figure.page_number == 2
     assert figure.caption == "Figure 1: System architecture"
     assert figure.bbox == {"l": 10.0, "t": 20.0, "r": 300.0, "b": 100.0}
+
 
 def test_builds_page_text_from_elements(tmp_path):
     paper = create_paper()
@@ -189,6 +186,7 @@ def test_builds_page_text_from_elements(tmp_path):
     assert "research method" in document.pages[0].text
     assert "Proposed" in document.pages[0].text
     assert "Figure 1" in document.pages[1].text
+
 
 def test_preserves_element_ids_on_pages(tmp_path):
     paper = create_paper()
@@ -202,6 +200,7 @@ def test_preserves_element_ids_on_pages(tmp_path):
     ]
     assert document.pages[1].element_ids == ["/body/picture"]
 
+
 def test_records_docling_configuration(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "metadata.pdf"
@@ -211,6 +210,7 @@ def test_records_docling_configuration(tmp_path):
     assert document.pdf_metadata["ocr_enabled"] is False
     assert document.pdf_metadata["table_structure_enabled"] is True
     assert document.pdf_metadata["picture_description_enabled"] is False
+
 
 def test_missing_pdf_raises_extraction_error(tmp_path):
     paper = create_paper()
@@ -223,12 +223,14 @@ def test_missing_pdf_raises_extraction_error(tmp_path):
     with pytest.raises(PDFExtractionError, match="does not exist"):
         PDFExtractor(converter=FakeConverter()).extract(paper, download_result)
 
+
 def test_rejects_download_for_another_paper(tmp_path):
     paper = create_paper()
     pdf_path = tmp_path / "wrong-paper.pdf"
     download_result = create_download_result(pdf_path, uuid4())
     with pytest.raises(PDFExtractionError, match="different paper"):
         PDFExtractor(converter=FakeConverter()).extract(paper, download_result)
+
 
 def test_docling_conversion_failure_raises_extraction_error(tmp_path):
     paper = create_paper()
@@ -237,6 +239,7 @@ def test_docling_conversion_failure_raises_extraction_error(tmp_path):
     extractor = PDFExtractor(converter=FakeConverter(error=RuntimeError("conversion failed")))
     with pytest.raises(PDFExtractionError, match="Failed to extract PDF content with Docling"):
         extractor.extract(paper, download_result)
+
 
 def test_docling_failure_status_raises_extraction_error(tmp_path):
     paper = create_paper()

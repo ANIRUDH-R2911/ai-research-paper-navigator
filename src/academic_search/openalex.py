@@ -1,7 +1,7 @@
 import logging
+import time
 from datetime import date
 from typing import Any
-import time
 
 import httpx
 
@@ -17,8 +17,12 @@ MAX_RESULTS_PER_REQUEST = 100
 class OpenAlexProvider:
     source_provider = "openalex"
 
-    def __init__(self, timeout: float = DEFAULT_TIMEOUT, max_retries: int = 2,
-                 retry_backoff_seconds: float = 2.0,) -> None:
+    def __init__(
+        self,
+        timeout: float = DEFAULT_TIMEOUT,
+        max_retries: int = 2,
+        retry_backoff_seconds: float = 2.0,
+    ) -> None:
         self.timeout = timeout
         self.max_retries = max_retries
         self.retry_backoff_seconds = retry_backoff_seconds
@@ -76,7 +80,7 @@ class OpenAlexProvider:
             "http://dx.doi.org/",
         ):
             if normalized.lower().startswith(prefix):
-                normalized = normalized[len(prefix):]
+                normalized = normalized[len(prefix) :]
                 break
 
         return normalized or None
@@ -108,12 +112,12 @@ class OpenAlexProvider:
                 try:
                     delay = float(retry_after)
                 except (TypeError, ValueError):
-                    delay = self.retry_backoff_seconds * (2 ** attempt)
+                    delay = self.retry_backoff_seconds * (2**attempt)
                 time.sleep(delay)
             except httpx.RequestError:
                 if attempt == self.max_retries:
                     raise
-                time.sleep(self.retry_backoff_seconds * (2 ** attempt))
+                time.sleep(self.retry_backoff_seconds * (2**attempt))
         raise RuntimeError("OpenAlex request failed after retries.")
 
     @classmethod
@@ -140,36 +144,21 @@ class OpenAlexProvider:
 
         primary_location = work.get("primary_location") or {}
         best_oa_location = work.get("best_oa_location") or {}
-        landing_page_url = (
-            cls.valid_url(primary_location.get("landing_page_url"))
-            or cls.valid_url(best_oa_location.get("landing_page_url"))
+        landing_page_url = cls.valid_url(primary_location.get("landing_page_url")) or cls.valid_url(
+            best_oa_location.get("landing_page_url")
         )
-        pdf_url = (
-            cls.valid_url(best_oa_location.get("pdf_url"))
-            or cls.valid_url(primary_location.get("pdf_url"))
-        )
+        pdf_url = cls.valid_url(best_oa_location.get("pdf_url")) or cls.valid_url(primary_location.get("pdf_url"))
         ids = work.get("ids") or {}
         openalex_id = work.get("id")
         keywords = [
             keyword["display_name"]
             for keyword in work.get("keywords", [])
-            if isinstance(keyword, dict)
-            and keyword.get("display_name")
+            if isinstance(keyword, dict) and keyword.get("display_name")
         ]
         raw_citation_count = work.get("cited_by_count")
-        citation_count = (
-            raw_citation_count
-            if isinstance(raw_citation_count, int)
-            and raw_citation_count >= 0
-            else None
-        )
+        citation_count = raw_citation_count if isinstance(raw_citation_count, int) and raw_citation_count >= 0 else None
         raw_year = work.get("publication_year")
-        publication_year = (
-            raw_year
-            if isinstance(raw_year, int)
-            and 1400 <= raw_year <= 2100
-            else None
-        )
+        publication_year = raw_year if isinstance(raw_year, int) and 1400 <= raw_year <= 2100 else None
         open_access = work.get("open_access") or {}
         is_open_access = open_access.get("is_oa")
         if not isinstance(is_open_access, bool):

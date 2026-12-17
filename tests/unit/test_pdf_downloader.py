@@ -6,17 +6,10 @@ import pytest
 
 from src.academic_search.base import PaperMetadata
 from src.document_processing.downloader import PDFDownloader
-from src.document_processing.exceptions import (PDFDownloadError, PDFValidationError)
+from src.document_processing.exceptions import PDFDownloadError, PDFValidationError
 from src.document_processing.storage import PDFStorage
 
-
-PDF_BYTES = (
-    b"%PDF-1.4\n"
-    b"1 0 obj\n"
-    b"<< /Type /Catalog >>\n"
-    b"endobj\n"
-    b"%%EOF"
-)
+PDF_BYTES = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF"
 
 PDF_URL = "https://example.com/research-paper.pdf"
 
@@ -29,6 +22,7 @@ def create_paper(pdf_url: str | None = PDF_URL) -> PaperMetadata:
         pdf_url=pdf_url,
     )
 
+
 def create_downloader(tmp_path, handler, **kwargs):
     client = httpx.Client(transport=httpx.MockTransport(handler))
     downloader = PDFDownloader(
@@ -38,6 +32,7 @@ def create_downloader(tmp_path, handler, **kwargs):
         **kwargs,
     )
     return downloader, client
+
 
 def test_download_successfully_saves_pdf(tmp_path):
     def handler(request):
@@ -55,11 +50,13 @@ def test_download_successfully_saves_pdf(tmp_path):
     finally:
         client.close()
 
+
 def test_download_rejects_missing_pdf_url(tmp_path):
     downloader = PDFDownloader(storage=PDFStorage(tmp_path))
     paper = create_paper(pdf_url=None)
     with pytest.raises(PDFDownloadError, match="No PDF URL"):
         downloader.download(paper)
+
 
 def test_download_rejects_non_pdf_content(tmp_path):
     def handler(request):
@@ -70,13 +67,15 @@ def test_download_rejects_non_pdf_content(tmp_path):
         with pytest.raises(PDFValidationError, match="PDF header"):
             downloader.download(create_paper())
 
-        paper_directory = tmp_path / str(downloader.storage.storage_root)
+        # paper_directory = tmp_path / str(downloader.storage.storage_root)
         assert not list(tmp_path.rglob("*.part"))
     finally:
         client.close()
 
+
 def test_download_rejects_file_exceeding_size_limit(tmp_path):
     large_content = b"%PDF-1.4\n" + (b"A" * 100)
+
     def handler(request):
         return httpx.Response(200, content=large_content)
 
@@ -88,6 +87,7 @@ def test_download_rejects_file_exceeding_size_limit(tmp_path):
         assert not list(tmp_path.rglob("*.part"))
     finally:
         client.close()
+
 
 def test_download_rejects_oversized_content_length(tmp_path):
     def handler(request):
@@ -104,6 +104,7 @@ def test_download_rejects_oversized_content_length(tmp_path):
     finally:
         client.close()
 
+
 def test_download_rejects_http_error(tmp_path):
     def handler(request):
         return httpx.Response(404)
@@ -115,8 +116,10 @@ def test_download_rejects_http_error(tmp_path):
     finally:
         client.close()
 
+
 def test_download_retries_temporary_server_error(tmp_path):
     request_count = 0
+
     def handler(request):
         nonlocal request_count
         request_count += 1
@@ -132,8 +135,10 @@ def test_download_retries_temporary_server_error(tmp_path):
     finally:
         client.close()
 
+
 def test_download_fails_after_retry_limit(tmp_path):
     request_count = 0
+
     def handler(request):
         nonlocal request_count
         request_count += 1
@@ -147,8 +152,10 @@ def test_download_fails_after_retry_limit(tmp_path):
     finally:
         client.close()
 
+
 def test_existing_pdf_is_reused_from_cache(tmp_path):
     request_count = 0
+
     def handler(request):
         nonlocal request_count
         request_count += 1
@@ -166,8 +173,10 @@ def test_existing_pdf_is_reused_from_cache(tmp_path):
     finally:
         client.close()
 
+
 def test_invalid_cached_pdf_is_removed_and_downloaded_again(tmp_path):
     request_count = 0
+
     def handler(request):
         nonlocal request_count
         request_count += 1
@@ -186,10 +195,11 @@ def test_invalid_cached_pdf_is_removed_and_downloaded_again(tmp_path):
     finally:
         client.close()
 
+
 def test_download_does_not_create_partial_files_after_failure(tmp_path):
     def handler(request):
         return httpx.Response(200, content=b"Invalid content")
-    
+
     downloader, client = create_downloader(tmp_path, handler)
     try:
         with pytest.raises(PDFValidationError):

@@ -14,6 +14,7 @@ DEFAULT_MAX_RESULTS = 100
 
 class ArxivProvider:
     source_provider = "arxiv"
+
     def __init__(self, client: arxiv.Client | None = None) -> None:
         self.client = client or arxiv.Client(delay_seconds=DEFAULT_DELAY_SECONDS, num_retries=3)
 
@@ -38,11 +39,7 @@ class ArxivProvider:
     @staticmethod
     def normalize_arxiv_id(entry_id: str) -> str:
         match = re.search(r"/abs/(.+)$", entry_id)
-        identifier = (
-            match.group(1)
-            if match
-            else entry_id.rsplit("/", 1)[-1]
-        )
+        identifier = match.group(1) if match else entry_id.rsplit("/", 1)[-1]
         identifier = identifier.removesuffix(".pdf")
         identifier = re.sub(r"v\d+$", "", identifier)
         if not identifier:
@@ -58,17 +55,9 @@ class ArxivProvider:
 
         entry_id = result.entry_id
         arxiv_id = cls.normalize_arxiv_id(entry_id)
-        authors = [
-            author.name
-            for author in result.authors
-            if getattr(author, "name", None)
-        ]
+        authors = [author.name for author in result.authors if getattr(author, "name", None)]
         published = result.published
-        publication_date = (
-            published.date()
-            if published is not None
-            else None
-        )
+        publication_date = published.date() if published is not None else None
         categories = list(result.categories or [])
         doi = getattr(result, "doi", None)
         doi = doi.strip() if isinstance(doi, str) and doi.strip() else None
@@ -82,11 +71,7 @@ class ArxivProvider:
             doi=doi,
             arxiv_id=arxiv_id,
             publication_date=publication_date,
-            publication_year=(
-                publication_date.year
-                if publication_date
-                else None
-            ),
+            publication_year=(publication_date.year if publication_date else None),
             paper_type=None,
             keywords=categories,
             landing_page_url=entry_id,
@@ -96,11 +81,7 @@ class ArxivProvider:
             source_metadata={
                 "primary_category": result.primary_category,
                 "categories": categories,
-                "updated": (
-                    updated.isoformat()
-                    if updated is not None
-                    else None
-                ),
+                "updated": (updated.isoformat() if updated is not None else None),
                 "journal_ref": getattr(result, "journal_ref", None),
                 "comment": getattr(result, "comment", None),
             },
