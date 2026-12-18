@@ -1,0 +1,208 @@
+{
+    "schema_version": 1,
+    "evaluated_at": "2026-12-17T07:31:52.918333+00:00",
+    "paper": "Attention Is All You Need",
+    "pdf": "attention_is_all_you_need.pdf",
+    "pdf_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "pages": 15,
+    "tokenizer": "BAAI/bge-small-en-v1.5",
+    "configuration": {
+        "chunk_size_characters": 1000,
+        "chunk_overlap_characters": 150,
+        "maximum_embedding_tokens": 512
+    },
+    "timings_seconds": {
+        "extraction": 27.4337,
+        "chunking": 0.0031
+    },
+    "source_element_counts": {
+        "text": 68,
+        "section_header": 27,
+        "footnote": 5,
+        "picture": 6,
+        "caption": 9,
+        "formula": 6,
+        "list_item": 43,
+        "table": 4
+    },
+    "generated_chunks": 73,
+    "chunk_type_counts": {
+        "text": 49,
+        "footnote": 5,
+        "figure": 5,
+        "list": 10,
+        "table": 4
+    },
+    "element_coverage": {
+        "expected_elements": 125,
+        "covered_elements": 125,
+        "missing_elements": 0,
+        "coverage_percentage": 100.0,
+        "missing_element_ids": []
+    },
+    "caption_validation": {
+        "parent_elements_with_captions": 9,
+        "captions_appearing_once_or_less": 9,
+        "duplicate_caption_count": 0,
+        "missing_caption_count": 0,
+        "duplicate_caption_element_ids": [],
+        "missing_caption_element_ids": []
+    },
+    "structured_content": {
+        "tables": {
+            "total": 4,
+            "intact": 4,
+            "results": [
+                {
+                    "element_id": "#/tables/0",
+                    "chunk_count": 1,
+                    "intact": true,
+                    "content_preserved": true
+                },
+                {
+                    "element_id": "#/tables/1",
+                    "chunk_count": 1,
+                    "intact": true,
+                    "content_preserved": true
+                },
+                {
+                    "element_id": "#/tables/2",
+                    "chunk_count": 1,
+                    "intact": true,
+                    "content_preserved": true
+                },
+                {
+                    "element_id": "#/tables/3",
+                    "chunk_count": 1,
+                    "intact": true,
+                    "content_preserved": true
+                }
+            ]
+        },
+        "figures": {
+            "total": 6,
+            "with_caption": 5,
+            "without_caption": 1,
+            "correctly_handled": 6,
+            "results": [
+                {
+                    "element_id": "#/pictures/0",
+                    "has_caption": true,
+                    "chunk_count": 1,
+                    "correctly_handled": true
+                },
+                {
+                    "element_id": "#/pictures/1",
+                    "has_caption": false,
+                    "chunk_count": 0,
+                    "correctly_handled": true
+                },
+                {
+                    "element_id": "#/pictures/2",
+                    "has_caption": true,
+                    "chunk_count": 1,
+                    "correctly_handled": true
+                },
+                {
+                    "element_id": "#/pictures/3",
+                    "has_caption": true,
+                    "chunk_count": 1,
+                    "correctly_handled": true
+                },
+                {
+                    "element_id": "#/pictures/4",
+                    "has_caption": true,
+                    "chunk_count": 1,
+                    "correctly_handled": true
+                },
+                {
+                    "element_id": "#/pictures/5",
+                    "has_caption": true,
+                    "chunk_count": 1,
+                    "correctly_handled": true
+                }
+            ]
+        },
+        "formulas": {
+            "total": 6,
+            "with_content": 0,
+            "empty_and_skipped": 6,
+            "generated_chunks": 0
+        },
+        "footnotes": {
+            "total": 5,
+            "covered": 5
+        },
+        "lists": {
+            "total_items": 43,
+            "covered_items": 43,
+            "items_within_configured_size": 43,
+            "within_size_items_preserved_whole": 43
+        }
+    },
+    "character_statistics": {
+        "count": 73,
+        "minimum": 18,
+        "average": 652.67,
+        "median": 495,
+        "p95": 994,
+        "maximum": 9608,
+        "within_limit": 70,
+        "over_limit": 3,
+        "within_limit_percentage": 95.89
+    },
+    "token_statistics": {
+        "count": 73,
+        "minimum": 7,
+        "average": 141.34,
+        "median": 117,
+        "p95": 307,
+        "maximum": 1119,
+        "within_limit": 71,
+        "over_limit": 2,
+        "within_limit_percentage": 97.26
+    },
+    "oversized_chunks": [
+        {
+            "chunk_id": "6a9e6a25-2b7c-49f3-8f7d-20f41cee3ea5",
+            "chunk_index": 46,
+            "chunk_type": "table",
+            "page_numbers": [
+                8
+            ],
+            "element_ids": [
+                "#/tables/1"
+            ],
+            "character_count": 1849,
+            "token_count": 513
+        },
+        {
+            "chunk_id": "426ffb69-33f2-4023-b2c4-889d217b7669",
+            "chunk_index": 52,
+            "chunk_type": "table",
+            "page_numbers": [
+                9
+            ],
+            "element_ids": [
+                "#/tables/2"
+            ],
+            "character_count": 9608,
+            "token_count": 1119
+        }
+    ],
+    "provenance": {
+        "element_records": 126,
+        "complete_records": 126,
+        "incomplete_records": 0,
+        "completeness_percentage": 100.0,
+        "records_missing_page_number": 0,
+        "records_missing_bounding_box": 0
+    },
+    "section_integrity": {
+        "chunks_checked": 73,
+        "inconsistent_chunks": 0,
+        "inconsistent_chunk_indices": [],
+        "integrity_percentage": 100.0
+    },
+    "chunk_indices_sequential": true
+}
