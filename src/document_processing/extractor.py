@@ -81,7 +81,6 @@ class PDFExtractor:
         if label == "table":
             content = item.export_to_markdown(doc=document)
             caption = self.get_caption(item, document)
-            content = item.export_to_markdown(doc=document)
         elif label in {"picture", "chart"}:
             content = ""
             caption = self.get_caption(item, document)
