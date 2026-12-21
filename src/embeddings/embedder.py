@@ -2,7 +2,8 @@ import math
 
 from langchain_core.embeddings import Embeddings
 
-from src.embeddings.models import EmbeddedChunk
+from src.embeddings.models import EmbeddedChunk, EmbeddedDocument
+from src.embeddings.preparation_models import EmbeddingReadyDocument
 from src.schemas.chunk import DocumentChunk
 
 
@@ -57,6 +58,17 @@ class DocumentEmbedder:
 
         return [float(value) for value in vector]
 
+    def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        try:
+            vectors = self.embeddings.embed_documents(texts)
+        except Exception as exc:
+            raise RuntimeError("Failed to generate document embeddings.") from exc
+
+        if len(vectors) != len(texts):
+            raise ValueError("The embedding model returned a different number of vectors than the number of input documents.")
+
+        return [self.validate_vector(vector) for vector in vectors]
+
     def embed_chunks(self, chunks: list[DocumentChunk]) -> list[EmbeddedChunk]:
         if not chunks:
             return []
@@ -85,6 +97,24 @@ class DocumentEmbedder:
                 )
             )
         return embedded_chunks
+
+    def embed_prepared_documents(self, documents: list[EmbeddingReadyDocument]) -> list[EmbeddedDocument]:
+        if not documents:
+            return []
+        if not all(isinstance(document, EmbeddingReadyDocument) for document in documents):
+            raise TypeError("All inputs must be EmbeddingReadyDocument instances.")
+
+        vectors = self.embed_texts([document.content for document in documents])
+
+        return [
+            EmbeddedDocument(
+                document=document,
+                embedding=vector,
+                model_name=self.model_name,
+                dimensions=self.dimensions,
+            )
+            for document, vector in zip(documents, vectors, strict=True)
+        ]
 
     def embed_query(self, query: str) -> list[float]:
         if not isinstance(query, str):
