@@ -1,0 +1,78 @@
+{
+    "schema_version": 1,
+    "evaluated_at": "2026-12-21T16:09:51.801091+00:00",
+    "paper": "Attention Is All You Need",
+    "pdf": "attention_is_all_you_need.pdf",
+    "pdf_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "model": "BAAI/bge-small-en-v1.5",
+    "dimensions": 384,
+    "device": "cpu",
+    "token_budget": 480,
+    "counts": {
+        "original_chunks": 73,
+        "prepared_documents": 74,
+        "embedded_documents": 74,
+        "table_groups": 3
+    },
+    "token_statistics": {
+        "minimum": 7,
+        "average": 133.54,
+        "maximum": 466,
+        "over_budget": 0,
+        "all_within_budget": true
+    },
+    "table_row_preservation": {
+        "tables_evaluated": 4,
+        "tables_preserved": 4,
+        "all_tables_preserved": true,
+        "results": [
+            {
+                "source_chunk_id": "6f6e1642-b557-4831-aa8f-6f766a4857ad",
+                "original_rows": 4,
+                "prepared_rows": 4,
+                "all_rows_preserved": true,
+                "missing_rows": [],
+                "unexpected_rows": []
+            },
+            {
+                "source_chunk_id": "c350d6fd-781a-422d-a2eb-7f03cae7044a",
+                "original_rows": 10,
+                "prepared_rows": 10,
+                "all_rows_preserved": true,
+                "missing_rows": [],
+                "unexpected_rows": []
+            },
+            {
+                "source_chunk_id": "ad50fee3-2ded-4f9e-92c7-1208f4ad229a",
+                "original_rows": 20,
+                "prepared_rows": 20,
+                "all_rows_preserved": true,
+                "missing_rows": [],
+                "unexpected_rows": []
+            },
+            {
+                "source_chunk_id": "0d56f529-424c-41c0-9417-b3c4ff67c501",
+                "original_rows": 12,
+                "prepared_rows": 12,
+                "all_rows_preserved": true,
+                "missing_rows": [],
+                "unexpected_rows": []
+            }
+        ]
+    },
+    "embedding_validation": {
+        "expected_dimensions": 384,
+        "all_dimensions_valid": true,
+        "all_values_finite": true,
+        "average_vector_norm": 1.0,
+        "minimum_vector_norm": 1.0,
+        "maximum_vector_norm": 1.0
+    },
+    "timings_seconds": {
+        "extraction": 32.1387,
+        "chunking": 0.0021,
+        "preparation": 0.4583,
+        "embedding": 6.9314,
+        "total": 39.5305
+    }
+}
