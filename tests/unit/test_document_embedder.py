@@ -5,7 +5,6 @@ import pytest
 from langchain_core.embeddings import Embeddings
 
 from src.embeddings import DocumentEmbedder, EmbeddingReadyDocument
-from src.schemas.chunk import DocumentChunk
 
 
 class FakeEmbeddings(Embeddings):
@@ -104,14 +103,6 @@ def test_non_finite_embedding_is_rejected(prepared_document):
         embedder.embed_prepared_documents([prepared_document])
 
 
-def test_legacy_embed_chunks_api_still_works(embedder):
-    chunk = DocumentChunk(paper_id=uuid4(), chunk_index=0, content="Original chunk content.")
-    result = embedder.embed_chunks([chunk])
-    assert len(result) == 1
-    assert result[0].chunk == chunk
-    assert result[0].dimensions == 4
-
-
 def test_query_embedding_still_works(embedder, fake_embeddings):
     result = embedder.embed_query("How does attention work?")
     assert len(result) == 4
@@ -121,3 +112,13 @@ def test_query_embedding_still_works(embedder, fake_embeddings):
 def test_query_rejects_empty_input(embedder):
     with pytest.raises(ValueError, match="empty"):
         embedder.embed_query("   ")
+
+
+def test_wrong_number_of_vectors_is_rejected(prepared_document):
+    class IncompleteEmbeddings(FakeEmbeddings):
+        def embed_documents(self, texts: list[str]) -> list[list[float]]:
+            return []
+
+    embedder = DocumentEmbedder(embeddings=IncompleteEmbeddings())
+    with pytest.raises(ValueError, match="different number"):
+        embedder.embed_prepared_documents([prepared_document])

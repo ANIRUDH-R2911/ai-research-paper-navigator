@@ -2,9 +2,8 @@ import math
 
 from langchain_core.embeddings import Embeddings
 
-from src.embeddings.models import EmbeddedChunk, EmbeddedDocument
+from src.embeddings.models import EmbeddedDocument
 from src.embeddings.preparation_models import EmbeddingReadyDocument
-from src.schemas.chunk import DocumentChunk
 
 
 class DocumentEmbedder:
@@ -68,35 +67,6 @@ class DocumentEmbedder:
             raise ValueError("The embedding model returned a different number of vectors than the number of input documents.")
 
         return [self.validate_vector(vector) for vector in vectors]
-
-    def embed_chunks(self, chunks: list[DocumentChunk]) -> list[EmbeddedChunk]:
-        if not chunks:
-            return []
-
-        if not all(isinstance(chunk, DocumentChunk) for chunk in chunks):
-            raise TypeError("All inputs must be DocumentChunk instances.")
-
-        texts = [chunk.content for chunk in chunks]
-        try:
-            vectors = self.embeddings.embed_documents(texts)
-        except Exception as exc:
-            raise RuntimeError("Failed to generate document embeddings.") from exc
-
-        if len(vectors) != len(chunks):
-            raise ValueError("The embedding model returned a different number of vectors than the number of input chunks.")
-
-        embedded_chunks = []
-        for chunk, vector in zip(chunks, vectors, strict=True):
-            validated_vector = self.validate_vector(vector)
-            embedded_chunks.append(
-                EmbeddedChunk(
-                    chunk=chunk,
-                    embedding=validated_vector,
-                    model_name=self.model_name,
-                    dimensions=self.dimensions,
-                )
-            )
-        return embedded_chunks
 
     def embed_prepared_documents(self, documents: list[EmbeddingReadyDocument]) -> list[EmbeddedDocument]:
         if not documents:

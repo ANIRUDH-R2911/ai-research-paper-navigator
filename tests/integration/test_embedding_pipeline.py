@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from src.embeddings import DocumentEmbedder
+from src.embeddings import DocumentEmbedder, EmbeddingPreparer
 from src.schemas.chunk import DocumentChunk
 
 pytestmark = pytest.mark.skipif(
@@ -14,6 +14,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def test_real_embedding_pipeline():
+    preparer = EmbeddingPreparer()
     embedder = DocumentEmbedder()
     chunks = [
         DocumentChunk(
@@ -31,13 +32,14 @@ def test_real_embedding_pipeline():
             source_metadata={"source_provider": "openalex"},
         ),
     ]
-    embedded_chunks = embedder.embed_chunks(chunks)
+    prepared_documents = preparer.prepare_chunks(chunks)
+    embedded_documents = embedder.embed_prepared_documents(prepared_documents)
     query_vector = embedder.embed_query("How do transformer attention mechanisms work?")
-    assert len(embedded_chunks) == 2
+    assert len(embedded_documents) == 2
     assert len(query_vector) == 384
 
-    for original, embedded in zip(chunks, embedded_chunks, strict=True):
-        assert embedded.chunk == original
+    for prepared, embedded in zip(prepared_documents, embedded_documents, strict=True):
+        assert embedded.document == prepared
         assert embedded.model_name == "BAAI/bge-small-en-v1.5"
         assert embedded.dimensions == 384
         assert len(embedded.embedding) == 384
