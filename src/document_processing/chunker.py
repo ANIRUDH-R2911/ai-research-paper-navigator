@@ -5,7 +5,6 @@ from src.schemas.chunk import DocumentChunk
 
 
 class DocumentChunker:
-    TEXT_TYPES = {"paragraph", "text", "title"}
     LIST_TYPES = {"list_item"}
     TABLE_TYPES = {"table"}
     FIGURE_TYPES = {"picture", "chart"}
@@ -252,15 +251,6 @@ class DocumentChunker:
                 return
 
             content = f"Figure reference: {element.caption.strip()}"
-
-        elif chunk_type == "formula":
-            content = element.content
-
-        elif chunk_type == "footnote":
-            content = element.content
-
-        elif chunk_type == "caption":
-            content = element.content
 
         else:
             content = element.content

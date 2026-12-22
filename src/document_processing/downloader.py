@@ -4,6 +4,7 @@ import time
 from contextlib import nullcontext
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from uuid import UUID
 
 import httpx
 
@@ -78,7 +79,7 @@ class PDFDownloader:
         client: httpx.Client,
         pdf_url: str,
         destination: Path,
-        paper_id: object,
+        paper_id: UUID,
     ) -> DownloadResult:
         temporary_path: Path | None = None
         try:
@@ -141,7 +142,7 @@ class PDFDownloader:
             if temporary_path is not None:
                 temporary_path.unlink(missing_ok=True)
 
-    def get_cached_result(self, paper_id: object) -> DownloadResult | None:
+    def get_cached_result(self, paper_id: UUID) -> DownloadResult | None:
         pdf_path = self.storage.get_pdf_path(paper_id)
         if not pdf_path.is_file():
             return None
@@ -155,7 +156,7 @@ class PDFDownloader:
             paper_id=paper_id,
             pdf_path=pdf_path,
             file_size_bytes=file_size,
-            sha256=self.calculate_shha256(pdf_path),
+            sha256=self.calculate_sha256(pdf_path),
             was_cached=True,
         )
 
@@ -167,7 +168,7 @@ class PDFDownloader:
         return b"%PDF-" in header
 
     @staticmethod
-    def calculate_shha256(file_path: Path) -> str:
+    def calculate_sha256(file_path: Path) -> str:
         digest = hashlib.sha256()
         with file_path.open("rb") as file:
             for chunk in iter(lambda: file.read(1024 * 1024), b""):
