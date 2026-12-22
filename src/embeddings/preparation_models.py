@@ -1,7 +1,12 @@
 from typing import Literal
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+def generate_embedding_id(paper_id: UUID, source_chunk_id: UUID, group_index: int = 0) -> UUID:
+    identity = f"{paper_id}:{source_chunk_id}:{group_index}"
+    return uuid5(NAMESPACE_URL, identity)
 
 
 class EmbeddingReadyDocument(BaseModel):

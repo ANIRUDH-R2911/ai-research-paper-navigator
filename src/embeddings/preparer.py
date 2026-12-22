@@ -3,7 +3,7 @@ from typing import Protocol
 
 from transformers import AutoTokenizer
 
-from src.embeddings.preparation_models import EmbeddingReadyDocument
+from src.embeddings.preparation_models import EmbeddingReadyDocument, generate_embedding_id
 from src.schemas.chunk import DocumentChunk
 
 
@@ -89,6 +89,7 @@ class EmbeddingPreparer:
             )
 
         return EmbeddingReadyDocument(
+            embedding_id=generate_embedding_id(paper_id=chunk.paper_id, source_chunk_id=chunk.chunk_id),
             source_chunk_id=chunk.chunk_id,
             paper_id=chunk.paper_id,
             content=chunk.content,
@@ -192,6 +193,11 @@ class EmbeddingPreparer:
 
             prepared.append(
                 EmbeddingReadyDocument(
+                    embedding_id=generate_embedding_id(
+                        paper_id=chunk.paper_id,
+                        source_chunk_id=chunk.chunk_id,
+                        group_index=group_index,
+                    ),
                     source_chunk_id=chunk.chunk_id,
                     paper_id=chunk.paper_id,
                     content=content,

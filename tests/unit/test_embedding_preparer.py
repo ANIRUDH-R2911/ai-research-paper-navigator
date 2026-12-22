@@ -124,6 +124,7 @@ def test_invalid_input_type_is_rejected(preparer):
     with pytest.raises(TypeError, match="DocumentChunk"):
         preparer.prepare_chunks(["not a chunk"])
 
+
 def test_markdown_separator_is_detected():
     assert EmbeddingPreparer.is_markdown_separator("|------|------|")
 
@@ -134,3 +135,47 @@ def test_markdown_alignment_separator_is_detected():
 
 def test_regular_table_row_is_not_separator():
     assert not EmbeddingPreparer.is_markdown_separator("| base | 6 | 512 |")
+
+
+def test_repeated_preparation_generates_same_embedding_id(preparer, make_chunk):
+    chunk = make_chunk("Attention uses learned representations.")
+    first = preparer.prepare_chunk(chunk)[0]
+    second = preparer.prepare_chunk(chunk)[0]
+    assert first.embedding_id == second.embedding_id
+
+
+def test_different_chunks_generate_different_embedding_ids(preparer, make_chunk):
+    first_chunk = make_chunk("Attention uses learned representations.")
+    second_chunk = make_chunk("Transformers use self-attention.")
+    first = preparer.prepare_chunk(first_chunk)[0]
+    second = preparer.prepare_chunk(second_chunk)[0]
+    assert first.embedding_id != second.embedding_id
+
+
+def test_different_table_groups_have_distinct_stable_ids(preparer, make_chunk):
+    content = (
+        "Table 1: Model results\n\n"
+        "| Model | Score |\n"
+        "|-------|-------|\n"
+        "| Alpha | 91 |\n"
+        "| Beta | 92 |\n"
+        "| Gamma | 93 |\n"
+        "| Delta | 94 |\n"
+    )
+    chunk = make_chunk(content, "table")
+    first_run = preparer.prepare_chunk(chunk)
+    second_run = preparer.prepare_chunk(chunk)
+    assert len(first_run) > 1
+    assert [item.embedding_id for item in first_run] == [item.embedding_id for item in second_run]
+    assert len({item.embedding_id for item in first_run}) == len(first_run)
+
+
+def test_different_papers_generate_different_embedding_ids(preparer, make_chunk):
+    first_chunk = make_chunk("Attention mechanisms.")
+    second_chunk = make_chunk("Attention mechanisms.")
+    second_chunk.chunk_id = first_chunk.chunk_id
+    first = preparer.prepare_chunk(first_chunk)[0]
+    second = preparer.prepare_chunk(second_chunk)[0]
+    assert first.source_chunk_id == second.source_chunk_id
+    assert first.paper_id != second.paper_id
+    assert first.embedding_id != second.embedding_id
