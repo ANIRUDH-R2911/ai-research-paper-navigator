@@ -7,14 +7,13 @@ from uuid import UUID
 import chromadb
 
 from src.database.models import VectorRecord, VectorSearchHit
-from src.database.vector_store import VectorStore
 
 
 class VectorStoreError(RuntimeError):
     """Raised when a vector database operation fails."""
 
 
-class ChromaVectorStore(VectorStore):
+class ChromaVectorStore:
     COLLECTION_NAME = "research_paper_chunks"
     DISTANCE_METRIC = "cosine"
 
@@ -196,16 +195,3 @@ class ChromaVectorStore(VectorStore):
             token_count=int(metadata["token_count"]),
             source_metadata_json=metadata["source_metadata_json"],
         )
-
-    def delete_by_ids(self, record_ids: Sequence[str]) -> int:
-        if not record_ids:
-            return 0
-        try:
-            existing = self._collection.get(ids=list(record_ids), include=[])
-            existing_ids = existing["ids"]
-            if not existing_ids:
-                return 0
-            self._collection.delete(ids=existing_ids)
-            return len(existing_ids)
-        except Exception as exc:
-            raise VectorStoreError("Failed to delete vector records by ID.") from exc
