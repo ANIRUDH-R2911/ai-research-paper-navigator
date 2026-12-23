@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from src.database.models import VectorRecord, VectorSearchHit
+from src.database.models import VectorRecord
 from src.embeddings.models import EmbeddedDocument
 from src.embeddings.preparation_models import EmbeddingReadyDocument
 
@@ -212,17 +212,3 @@ def test_invalid_table_group_metadata_is_rejected():
             group_count=2,
             token_count=5,
         )
-
-
-def test_search_hit_preserves_distance(embedded_document):
-    record = VectorRecord.from_embedded_document(embedded_document)
-    hit = VectorSearchHit(record=record, distance=0.15)
-    assert hit.record.record_id == record.record_id
-    assert hit.distance == 0.15
-
-
-@pytest.mark.parametrize("distance", [-0.1, float("nan"), float("inf")])
-def test_invalid_search_distance_is_rejected(embedded_document, distance):
-    record = VectorRecord.from_embedded_document(embedded_document)
-    with pytest.raises(ValidationError, match="Distance"):
-        VectorSearchHit(record=record, distance=distance)

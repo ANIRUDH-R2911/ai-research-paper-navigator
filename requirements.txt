@@ -50,7 +50,9 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
     # via requests
 chromadb==1.5.9
-    # via -r requirements.in
+    # via
+    #   -r requirements.in
+    #   langchain-chroma
 click==8.5.1
     # via
     #   huggingface-hub
@@ -191,9 +193,12 @@ kubernetes==37.0.3
     # via chromadb
 langchain==1.5.2
     # via -r requirements.in
+langchain-chroma==1.2.0
+    # via -r requirements.in
 langchain-core==1.9.2
     # via
     #   langchain
+    #   langchain-chroma
     #   langchain-huggingface
     #   langchain-text-splitters
     #   langgraph
@@ -266,6 +271,7 @@ numpy==2.5.5
     #   chromadb
     #   docling-ibm-models
     #   docling-slim
+    #   langchain-chroma
     #   onnxruntime
     #   opencv-python-headless
     #   pandas

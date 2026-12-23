@@ -5,8 +5,10 @@ from typing import Any
 from uuid import UUID
 
 import chromadb
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
 
-from src.database.models import VectorRecord, VectorSearchHit
+from src.database.models import VectorRecord
 
 
 class VectorStoreError(RuntimeError):
@@ -37,6 +39,12 @@ class ChromaVectorStore:
                 raise VectorStoreError(
                     f"Existing collection uses distance metric {configured_metric!r}; expected {self.DISTANCE_METRIC!r}."
                 )
+            self._langchain_store = Chroma(
+                collection_name=self.collection_name,
+                embedding_function=None,
+                client=self._client,
+                create_collection_if_not_exists=False,
+            )
 
         except VectorStoreError:
             raise
@@ -79,7 +87,7 @@ class ChromaVectorStore:
         except Exception as exc:
             raise VectorStoreError(f"Failed to delete records for paper {paper_id}.") from exc
 
-    def search(self, query_embedding: list[float], top_k: int = 5, paper_id: UUID | None = None) -> list[VectorSearchHit]:
+    def search(self, query_embedding: list[float], top_k: int = 5, paper_id: UUID | None = None) -> list[tuple[Document, float]]:
         if not query_embedding:
             raise ValueError("Query embedding cannot be empty.")
 
@@ -91,44 +99,17 @@ class ChromaVectorStore:
         ):
             raise ValueError("Query embedding must contain finite numbers.")
 
-        if self.count() == 0:
-            return []
-
         where = {"paper_id": str(paper_id)} if paper_id else None
         try:
-            results = self._collection.query(
-                query_embeddings=[query_embedding],
-                n_results=top_k,
-                where=where,
-                include=[
-                    "documents",
-                    "metadatas",
-                    "embeddings",
-                    "distances",
-                ],
+            results = self._langchain_store.similarity_search_by_vector_with_relevance_scores(
+                embedding=query_embedding,
+                k=top_k,
+                filter=where,
             )
         except Exception as exc:
             raise VectorStoreError("Vector similarity search failed.") from exc
 
-        hits: list[VectorSearchHit] = []
-        ids = results["ids"][0]
-        documents = results["documents"][0]
-        metadatas = results["metadatas"][0]
-        embeddings = results["embeddings"][0]
-        distances = results["distances"][0]
-
-        for record_id, content, metadata, embedding, distance in zip(
-            ids,
-            documents,
-            metadatas,
-            embeddings,
-            distances,
-            strict=True,
-        ):
-            record = self.build_record(record_id=record_id, content=content, metadata=metadata, embedding=embedding)
-            hits.append(VectorSearchHit(record=record, distance=float(distance)))
-
-        return hits
+        return [(document, float(distance)) for document, distance in results]
 
     def get_by_paper_id(self, paper_id: UUID) -> list[VectorRecord]:
         try:

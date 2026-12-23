@@ -108,16 +108,3 @@ class VectorRecord(BaseModel):
     @property
     def record_id(self) -> str:
         return str(self.embedding_id)
-
-
-class VectorSearchHit(BaseModel):
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
-    record: VectorRecord
-    distance: float
-
-    @field_validator("distance")
-    @classmethod
-    def validate_distance(cls, value: float) -> float:
-        if not math.isfinite(value) or value < 0:
-            raise ValueError("Distance must be a finite, non-negative number.")
-        return value

@@ -3,16 +3,30 @@ import os
 from uuid import uuid4
 
 import pytest
+from langchain_core.embeddings import Embeddings
 
+from src.database import ChromaVectorStore, VectorRecord
 from src.embeddings import DocumentEmbedder, EmbeddingPreparer
 from src.schemas.chunk import DocumentChunk
 
-pytestmark = pytest.mark.skipif(
+
+class FakeEmbeddings(Embeddings):
+    def __init__(self, dimensions: int = 4):
+        self.dimensions = dimensions
+        self.query_calls = []
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0, 0.0, 0.0, 0.0] for _ in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        self.query_calls.append(text)
+        return [1.0, 0.0, 0.0, 0.0]
+
+
+@pytest.mark.skipif(
     os.getenv("RUN_MODEL_INTEGRATION") != "1",
     reason="Set RUN_MODEL_INTEGRATION=1 to run real-model integration tests.",
 )
-
-
 def test_real_embedding_pipeline():
     preparer = EmbeddingPreparer()
     embedder = DocumentEmbedder()
@@ -49,3 +63,42 @@ def test_real_embedding_pipeline():
 
     query_norm = math.sqrt(sum(value**2 for value in query_vector))
     assert query_norm == pytest.approx(1.0, abs=1e-5)
+
+
+def test_query_embedding_and_chroma_retrieval(tmp_path):
+    fake_embeddings = FakeEmbeddings()
+    embedder = DocumentEmbedder(dimensions=4, embeddings=fake_embeddings)
+    query = "How do transformer attention mechanisms work?"
+    query_vector = embedder.embed_query(query)
+    paper_id = uuid4()
+    record = VectorRecord(
+        embedding_id=uuid4(),
+        source_chunk_id=uuid4(),
+        paper_id=paper_id,
+        content="Transformer attention mechanisms help models focus on relevant tokens.",
+        embedding=[1.0, 0.0, 0.0, 0.0],
+        model_name="BAAI/bge-small-en-v1.5",
+        dimensions=4,
+        page_number=2,
+        section="Introduction",
+        transformation_type="none",
+        group_index=0,
+        group_count=1,
+        token_count=12,
+        source_metadata_json='{"chunk_type": "text"}',
+    )
+
+    store = ChromaVectorStore(persist_directory=tmp_path / "chroma_integration")
+    store.upsert([record])
+    results = store.search(query_embedding=query_vector, top_k=1)
+    assert len(results) == 1
+    document, distance = results[0]
+    assert document.id == str(record.embedding_id)
+    assert document.page_content == record.content
+    assert document.metadata["paper_id"] == str(paper_id)
+    assert document.metadata["source_chunk_id"] == str(record.source_chunk_id)
+    assert document.metadata["section"] == "Introduction"
+    assert distance == pytest.approx(0.0, abs=1e-5)
+    assert fake_embeddings.query_calls == [
+        "Represent this sentence for searching relevant passages: How do transformer attention mechanisms work?"
+    ]

@@ -29,3 +29,4 @@ docling==2.159.0
 
 # Existing packages...
 chromadb==1.5.9
+langchain-chroma==1.2.0

@@ -110,15 +110,17 @@ def test_search_returns_nearest_records(store, records):
     store.upsert(records)
     results = store.search(query_embedding=[1.0, 0.0, 0.0, 0.0], top_k=2)
     assert len(results) == 2
-    assert results[0].record.embedding_id == records[0].embedding_id
-    assert results[0].distance == pytest.approx(0.0, abs=1e-5)
+    document, distance = results[0]
+    assert document.id == str(records[0].embedding_id)
+    assert document.page_content == records[0].content
+    assert distance == pytest.approx(0.0, abs=1e-5)
 
 
 def test_search_filters_by_paper_id(store, records):
     store.upsert(records)
     results = store.search(query_embedding=[1.0, 0.0, 0.0, 0.0], top_k=5, paper_id=records[0].paper_id)
     assert len(results) == 2
-    assert all(hit.record.paper_id == records[0].paper_id for hit in results)
+    assert all(document.metadata["paper_id"] == str(records[0].paper_id) for document, _ in results)
 
 
 def test_search_returns_empty_for_empty_collection(store):
@@ -201,9 +203,12 @@ def test_multiple_table_groups_have_distinct_storage_ids(store, records):
     assert len(store.get_by_paper_id(original.paper_id)) == 2
 
 
-def test_search_hit_contains_original_record(store, records):
+def test_search_returns_original_document_metadata(store, records):
     store.upsert([records[0]])
     results = store.search([1.0, 0.0, 0.0, 0.0])
-    assert results[0].record.content == records[0].content
-    assert results[0].record.source_chunk_id == records[0].source_chunk_id
-    assert results[0].record.model_name == records[0].model_name
+    document, _ = results[0]
+    assert document.page_content == records[0].content
+    assert document.id == str(records[0].embedding_id)
+    assert document.metadata["source_chunk_id"] == str(records[0].source_chunk_id)
+    assert document.metadata["model_name"] == records[0].model_name
+    assert document.metadata["section"] == records[0].section
