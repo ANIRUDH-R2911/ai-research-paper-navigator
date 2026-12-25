@@ -151,15 +151,19 @@ def test_search_rejects_non_finite_query(store, query):
 
 
 def test_get_by_paper_id_preserves_provenance(store, records):
-    store.upsert(records)
+    pdf_sha256 = "a" * 64
+    first_record = records[0].model_copy(update={"pdf_sha256": pdf_sha256})
+    store.upsert([first_record, records[1]])
     retrieved = store.get_by_paper_id(records[0].paper_id)
     assert len(retrieved) == 2
-    first = next(item for item in retrieved if item.embedding_id == records[0].embedding_id)
-    assert first.source_chunk_id == records[0].source_chunk_id
+
+    first = next(item for item in retrieved if item.embedding_id == first_record.embedding_id)
+    assert first.source_chunk_id == first_record.source_chunk_id
     assert first.page_number == 2
     assert first.section == "Introduction"
     assert first.source_metadata == {"chunk_type": "text"}
     assert first.embedding == records[0].embedding
+    assert first.pdf_sha256 == pdf_sha256
 
 
 def test_get_by_missing_paper_returns_empty_list(store):
@@ -176,6 +180,27 @@ def test_delete_by_paper_id(store, records):
 
 def test_delete_missing_paper_returns_zero(store):
     assert store.delete_by_paper_id(uuid4()) == 0
+
+
+def test_delete_by_ids_deletes_only_selected_records(store, records):
+    store.upsert(records)
+    deleted = store.delete_by_ids([records[0].record_id])
+    assert deleted == 1
+    assert store.count() == 2
+    remaining = store.get_by_paper_id(records[0].paper_id)
+    assert len(remaining) == 1
+    assert remaining[0].embedding_id == records[1].embedding_id
+
+
+def test_delete_by_ids_returns_zero_for_empty_list(store, records):
+    store.upsert(records)
+    assert store.delete_by_ids([]) == 0
+    assert store.count() == 3
+
+
+def test_delete_by_ids_returns_zero_for_missing_ids(store):
+    assert store.delete_by_ids(["nonexistent-record"]) == 0
+    assert store.count() == 0
 
 
 def test_persistence_across_store_instances(tmp_path, records):
@@ -212,3 +237,32 @@ def test_search_returns_original_document_metadata(store, records):
     assert document.metadata["source_chunk_id"] == str(records[0].source_chunk_id)
     assert document.metadata["model_name"] == records[0].model_name
     assert document.metadata["section"] == records[0].section
+
+
+def test_get_paper_ids_by_pdf_sha256_returns_matching_paper(store, records):
+    pdf_sha256 = "a" * 64
+    first = records[0].model_copy(update={"pdf_sha256": pdf_sha256})
+    second = records[1].model_copy(update={"pdf_sha256": pdf_sha256})
+    store.upsert([first, second])
+    paper_ids = store.get_paper_ids_by_pdf_sha256(pdf_sha256)
+    assert paper_ids == [records[0].paper_id]
+
+
+def test_get_paper_ids_by_pdf_sha256_returns_empty_for_no_match(store, records):
+    store.upsert(records)
+    paper_ids = store.get_paper_ids_by_pdf_sha256("a" * 64)
+    assert paper_ids == []
+
+
+def test_get_paper_ids_by_pdf_sha256_finds_multiple_papers(store, records):
+    pdf_sha256 = "b" * 64
+    first = records[0].model_copy(update={"pdf_sha256": pdf_sha256})
+    second = records[1].model_copy(update={"pdf_sha256": pdf_sha256})
+    third = records[2].model_copy(update={"pdf_sha256": pdf_sha256})
+    store.upsert([first, second, third])
+    paper_ids = store.get_paper_ids_by_pdf_sha256(pdf_sha256)
+    assert set(paper_ids) == {
+        records[0].paper_id,
+        records[2].paper_id,
+    }
+    assert len(paper_ids) == 2

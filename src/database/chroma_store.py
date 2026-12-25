@@ -87,6 +87,20 @@ class ChromaVectorStore:
         except Exception as exc:
             raise VectorStoreError(f"Failed to delete records for paper {paper_id}.") from exc
 
+    def delete_by_ids(self, record_ids: Sequence[str]) -> int:
+        if not record_ids:
+            return 0
+        unique_record_ids = list(dict.fromkeys(record_ids))
+        try:
+            existing = self._collection.get(ids=unique_record_ids, include=["metadatas"])
+            existing_ids = existing["ids"]
+            if not existing_ids:
+                return 0
+            self._collection.delete(ids=existing_ids)
+            return len(existing_ids)
+        except Exception as exc:
+            raise VectorStoreError("Failed to delete vector records by ID.") from exc
+
     def search(self, query_embedding: list[float], top_k: int = 5, paper_id: UUID | None = None) -> list[tuple[Document, float]]:
         if not query_embedding:
             raise ValueError("Query embedding cannot be empty.")
@@ -164,6 +178,7 @@ class ChromaVectorStore:
             embedding_id=UUID(record_id),
             source_chunk_id=UUID(metadata["source_chunk_id"]),
             paper_id=UUID(metadata["paper_id"]),
+            pdf_sha256=metadata.get("pdf_sha256"),
             content=content,
             embedding=[float(value) for value in embedding],
             model_name=metadata["model_name"],
@@ -176,3 +191,16 @@ class ChromaVectorStore:
             token_count=int(metadata["token_count"]),
             source_metadata_json=metadata["source_metadata_json"],
         )
+
+    def get_paper_ids_by_pdf_sha256(self, pdf_sha256: str) -> list[UUID]:
+        try:
+            results = self._collection.get(
+                where={"pdf_sha256": pdf_sha256},
+                include=["metadatas"],
+            )
+        except Exception as exc:
+            raise VectorStoreError("Failed to retrieve papers by PDF fingerprint.") from exc
+
+        paper_ids = {UUID(metadata["paper_id"]) for metadata in results["metadatas"]}
+
+        return sorted(paper_ids, key=str)
