@@ -1,5 +1,6 @@
 import json
 import math
+import re
 from typing import Literal
 from uuid import UUID
 
@@ -15,6 +16,7 @@ class VectorRecord(BaseModel):
     embedding_id: UUID
     source_chunk_id: UUID
     paper_id: UUID
+    pdf_sha256: str | None = None
 
     content: str = Field(min_length=1)
 
@@ -62,12 +64,13 @@ class VectorRecord(BaseModel):
         return self
 
     @classmethod
-    def from_embedded_document(cls, embedded: EmbeddedDocument) -> "VectorRecord":
+    def from_embedded_document(cls, embedded: EmbeddedDocument, pdf_sha256: str | None = None) -> "VectorRecord":
         document = embedded.document
         return cls(
             embedding_id=document.embedding_id,
             source_chunk_id=document.source_chunk_id,
             paper_id=document.paper_id,
+            pdf_sha256=pdf_sha256,
             content=document.content,
             embedding=embedded.embedding,
             model_name=embedded.model_name,
@@ -103,7 +106,16 @@ class VectorRecord(BaseModel):
             "dimensions": self.dimensions,
             "source_metadata_json": self.source_metadata_json,
         }
+        if self.pdf_sha256 is not None:
+            metadata["pdf_sha256"] = self.pdf_sha256
         return metadata
+
+    @field_validator("pdf_sha256")
+    @classmethod
+    def validate_pdf_sha256(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"[a-f0-9]{64}", value):
+            raise ValueError("pdf_sha256 must be a valid SHA-256 hexadecimal digest.")
+        return value
 
     @property
     def record_id(self) -> str:

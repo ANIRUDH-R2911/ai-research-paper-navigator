@@ -42,7 +42,7 @@ class PDFDownloader:
         self.retry_backoff_seconds = retry_backoff_seconds
         self.client = client
 
-    def download(self, paper: PaperMetadata) -> DownloadResult:
+    def download(self, paper: PaperMetadata, force_refresh: bool = False,) -> DownloadResult:
         if paper.pdf_url is None:
             raise PDFDownloadError(f"No PDF URL is available for paper: {paper.title}")
 
@@ -51,9 +51,10 @@ class PDFDownloader:
             raise PDFDownloadError("Only HTTP and HTTPS PDF URLs are supported.")
 
         destination = self.storage.get_pdf_path(paper.paper_id)
-        cached_result = self.get_cached_result(paper.paper_id)
-        if cached_result is not None:
-            return cached_result
+        if not force_refresh:
+            cached_result = self.get_cached_result(paper.paper_id)
+            if cached_result is not None:
+                return cached_result
 
         self.storage.ensure_paper_directory(paper.paper_id)
         client_context = (

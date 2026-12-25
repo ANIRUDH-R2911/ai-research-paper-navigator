@@ -207,3 +207,29 @@ def test_download_does_not_create_partial_files_after_failure(tmp_path):
         assert not list(tmp_path.rglob("*.part"))
     finally:
         client.close()
+
+
+def test_force_refresh_downloads_pdf_again(tmp_path):
+    refreshed_pdf = b"%PDF-1.5\nUpdated research paper content."
+    request_count = 0
+
+    def handler(request):
+        nonlocal request_count
+        request_count += 1
+        if request_count == 1:
+            return httpx.Response(200, content=PDF_BYTES)
+        return httpx.Response(200, content=refreshed_pdf)
+
+    downloader, client = create_downloader(tmp_path, handler)
+    try:
+        paper = create_paper()
+
+        first_result = downloader.download(paper)
+        refreshed_result = downloader.download(paper, force_refresh=True)
+        assert first_result.sha256 == hashlib.sha256(PDF_BYTES).hexdigest()
+        assert refreshed_result.sha256 == hashlib.sha256(refreshed_pdf).hexdigest()
+        assert refreshed_result.was_cached is False
+        assert refreshed_result.pdf_path.read_bytes() == refreshed_pdf
+        assert request_count == 2
+    finally:
+        client.close()

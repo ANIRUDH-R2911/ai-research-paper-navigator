@@ -212,3 +212,30 @@ def test_invalid_table_group_metadata_is_rejected():
             group_count=2,
             token_count=5,
         )
+
+
+def test_vector_record_preserves_pdf_sha256(embedded_document):
+    pdf_sha256 = "a" * 64
+    record = VectorRecord.from_embedded_document(embedded_document, pdf_sha256=pdf_sha256)
+    assert record.pdf_sha256 == pdf_sha256
+    assert record.to_metadata()["pdf_sha256"] == pdf_sha256
+
+
+def test_pdf_sha256_is_optional(embedded_document):
+    record = VectorRecord.from_embedded_document(embedded_document)
+    assert record.pdf_sha256 is None
+    assert "pdf_sha256" not in record.to_metadata()
+
+
+@pytest.mark.parametrize(
+    "invalid_hash",
+    [
+        "invalid-hash",
+        "a" * 63,
+        "a" * 65,
+        "A" * 64,
+    ],
+)
+def test_invalid_pdf_sha256_is_rejected(embedded_document, invalid_hash):
+    with pytest.raises(ValidationError, match="pdf_sha256"):
+        VectorRecord.from_embedded_document(embedded_document, pdf_sha256=invalid_hash)
