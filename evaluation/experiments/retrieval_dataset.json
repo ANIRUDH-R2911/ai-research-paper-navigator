@@ -1,0 +1,96 @@
+[
+  {
+    "query": "Why did the authors introduce the Transformer instead of relying on recurrent neural networks?",
+    "category": "conceptual",
+    "relevant_chunk_ids": [
+      "a8b5052a-cee2-512d-b243-4c22d4f11d55",
+      "2c8bc4a0-bae9-5756-ab68-ff059304add2",
+      "077943fa-5e2d-5d8d-bf12-9d6e036aef40",
+      "1a7506c6-fb82-51f0-8c01-443c4b8db8aa"
+    ]
+  },
+  {
+    "query": "How does the Transformer encoder-decoder architecture process an input sequence and generate an output sequence?",
+    "category": "conceptual",
+    "relevant_chunk_ids": [
+      "85ff15a0-26a9-5ef4-b3c4-4046718235ea",
+      "252acf3e-a986-5d99-a2a9-32a37a77839c",
+      "780be2e0-1062-5e25-8ba3-d21fc5b4d761"
+    ]
+  },
+  {
+    "query": "Explain how scaled dot-product attention calculates attention weights.",
+    "category": "technical",
+    "relevant_chunk_ids": [
+      "ef4579eb-8ba0-54a5-b17d-2849dee3f00a"
+    ]
+  },
+  {
+    "query": "What is the difference between additive attention and dot-product attention?",
+    "category": "comparative",
+    "relevant_chunk_ids": [
+      "76dc6980-2a9b-5604-98e9-49880a131a8b"
+    ]
+  },
+  {
+    "query": "Which tokenization method was used for the English-German training data?",
+    "category": "exact_detail",
+    "relevant_chunk_ids": [
+      "e1ef85e2-f3d8-5d20-899b-1404104a40a4"
+    ]
+  },
+  {
+    "query": "How many attention heads were used in the Transformer base configuration described in the paper?",
+    "category": "exact_detail",
+    "relevant_chunk_ids": [
+      "b74f1271-cb51-53c2-b06f-9f7f19a54a9b"
+    ]
+  },
+  {
+    "query": "Why does the Transformer require positional encodings?",
+    "category": "conceptual",
+    "relevant_chunk_ids": [
+      "42d8369f-396e-5792-876e-edcf944880f2",
+      "b468c297-96e0-5a63-916c-981b55595426"
+    ]
+  },
+  {
+    "query": "How does self-attention differ from recurrent layers in the number of sequential operations?",
+    "category": "comparative",
+    "relevant_chunk_ids": [
+      "fc6d5b94-b6fd-55c0-989c-383ea9b38a4e",
+      "3fd7dd43-4059-56dc-b821-8da6d4a3dc7c"
+    ]
+  },
+  {
+    "query": "Why is multi-head attention useful compared with using a single attention head?",
+    "category": "conceptual",
+    "relevant_chunk_ids": [
+      "d00339fb-4b50-5070-9293-6b3963781801",
+      "c5b30193-2080-5939-8905-e99bdd6b1607"
+    ]
+  },
+  {
+    "query": "What does the paper say about the difficulty of learning long-range dependencies, and how does path length affect it?",
+    "category": "conceptual",
+    "relevant_chunk_ids": [
+      "0c0ca2bc-ea89-5440-ba52-aadef577a591",
+      "3fd7dd43-4059-56dc-b821-8da6d4a3dc7c"
+    ]
+  },
+  {
+    "query": "Who are the authors of the paper Attention Is All You Need?",
+    "category": "entity_lookup",
+    "relevant_chunk_ids": [
+      "27a5c408-fba0-5fba-b2d4-f6b7180d4717"
+    ]
+  },
+  {
+    "query": "What BLEU score did the big Transformer model achieve on the WMT 2014 English-to-German translation task?",
+    "category": "exact_detail",
+    "relevant_chunk_ids": [
+      "a688ddb5-71b1-5379-b160-ae8d6cb4b96d",
+      "5368314c-17d6-5bb0-9405-2ce5b1bf0698"
+    ]
+  }
+]
