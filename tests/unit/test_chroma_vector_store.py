@@ -18,6 +18,7 @@ def records():
         embedding_id=uuid4(),
         source_chunk_id=uuid4(),
         paper_id=paper_id,
+        chunk_index=0,
         content="Attention mechanisms allow models to focus on relevant tokens.",
         embedding=[1.0, 0.0, 0.0, 0.0],
         model_name="test-model",
@@ -35,6 +36,7 @@ def records():
         embedding_id=uuid4(),
         source_chunk_id=uuid4(),
         paper_id=paper_id,
+        chunk_index=1,
         content="Transformers use self-attention and feed-forward layers.",
         embedding=[0.0, 1.0, 0.0, 0.0],
         model_name="test-model",
@@ -52,6 +54,7 @@ def records():
         embedding_id=uuid4(),
         source_chunk_id=uuid4(),
         paper_id=uuid4(),
+        chunk_index=2,
         content="Convolutional networks process spatial features.",
         embedding=[0.0, 0.0, 1.0, 0.0],
         model_name="test-model",
@@ -159,6 +162,7 @@ def test_get_by_paper_id_preserves_provenance(store, records):
 
     first = next(item for item in retrieved if item.embedding_id == first_record.embedding_id)
     assert first.source_chunk_id == first_record.source_chunk_id
+    assert first.chunk_index == first_record.chunk_index
     assert first.page_number == 2
     assert first.section == "Introduction"
     assert first.source_metadata == {"chunk_type": "text"}
@@ -235,6 +239,7 @@ def test_search_returns_original_document_metadata(store, records):
     assert document.page_content == records[0].content
     assert document.id == str(records[0].embedding_id)
     assert document.metadata["source_chunk_id"] == str(records[0].source_chunk_id)
+    assert document.metadata["chunk_index"] == records[0].chunk_index
     assert document.metadata["model_name"] == records[0].model_name
     assert document.metadata["section"] == records[0].section
 
@@ -266,3 +271,11 @@ def test_get_paper_ids_by_pdf_sha256_finds_multiple_papers(store, records):
         records[2].paper_id,
     }
     assert len(paper_ids) == 2
+
+
+def test_search_preserves_original_chunk_index(store, records):
+    record = records[0].model_copy(update={"chunk_index": 46})
+    store.upsert([record])
+    results = store.search([1.0, 0.0, 0.0, 0.0])
+    document, _ = results[0]
+    assert document.metadata["chunk_index"] == 46

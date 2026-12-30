@@ -49,6 +49,7 @@ def test_short_chunk_preserves_provenance(preparer, make_chunk):
     result = preparer.prepare_chunk(chunk)[0]
     assert result.source_chunk_id == chunk.chunk_id
     assert result.paper_id == chunk.paper_id
+    assert result.chunk_index == chunk.chunk_index
     assert result.page_number == chunk.page_number
     assert result.section == chunk.section
     assert result.source_metadata == chunk.source_metadata
@@ -179,3 +180,20 @@ def test_different_papers_generate_different_embedding_ids(preparer, make_chunk)
     assert first.source_chunk_id == second.source_chunk_id
     assert first.paper_id != second.paper_id
     assert first.embedding_id != second.embedding_id
+
+
+def test_table_groups_preserve_original_chunk_index(preparer, make_chunk):
+    content = (
+        "Table 1: Model results\n\n"
+        "| Model | Score |\n"
+        "|-------|-------|\n"
+        "| Alpha | 91 |\n"
+        "| Beta | 92 |\n"
+        "| Gamma | 93 |\n"
+        "| Delta | 94 |\n"
+    )
+    chunk = make_chunk(content, "table")
+    chunk.chunk_index = 46
+    result = preparer.prepare_chunk(chunk)
+    assert len(result) > 1
+    assert all(item.chunk_index == 46 for item in result)

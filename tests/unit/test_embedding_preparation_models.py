@@ -36,6 +36,7 @@ def test_embedding_ready_document_preserves_provenance(original_chunk):
     prepared = EmbeddingReadyDocument(
         source_chunk_id=original_chunk.chunk_id,
         paper_id=original_chunk.paper_id,
+        chunk_index=original_chunk.chunk_index,
         content=original_chunk.content,
         page_number=original_chunk.page_number,
         section=original_chunk.section,
@@ -44,6 +45,7 @@ def test_embedding_ready_document_preserves_provenance(original_chunk):
     )
     assert prepared.source_chunk_id == original_chunk.chunk_id
     assert prepared.paper_id == original_chunk.paper_id
+    assert prepared.chunk_index == original_chunk.chunk_index
     assert prepared.page_number == 8
     assert prepared.section == "3 Model Architecture"
     assert prepared.source_metadata == original_chunk.source_metadata
@@ -54,12 +56,14 @@ def test_embedding_ready_document_generates_unique_ids(original_chunk):
     first = EmbeddingReadyDocument(
         source_chunk_id=original_chunk.chunk_id,
         paper_id=original_chunk.paper_id,
+        chunk_index=original_chunk.chunk_index,
         content="Prepared content one.",
         token_count=10,
     )
     second = EmbeddingReadyDocument(
         source_chunk_id=original_chunk.chunk_id,
         paper_id=original_chunk.paper_id,
+        chunk_index=original_chunk.chunk_index,
         content="Prepared content two.",
         token_count=10,
     )
@@ -71,6 +75,7 @@ def test_untransformed_document_uses_default_group_metadata(original_chunk):
     prepared = EmbeddingReadyDocument(
         source_chunk_id=original_chunk.chunk_id,
         paper_id=original_chunk.paper_id,
+        chunk_index=original_chunk.chunk_index,
         content=original_chunk.content,
         token_count=25,
     )
@@ -83,6 +88,7 @@ def test_table_row_group_metadata_is_valid(original_chunk):
     prepared = EmbeddingReadyDocument(
         source_chunk_id=original_chunk.chunk_id,
         paper_id=original_chunk.paper_id,
+        chunk_index=original_chunk.chunk_index,
         content="Table 2: Results\n| Model | Score |\n| A | 95 |",
         transformation_type="table_row_group",
         group_index=1,
@@ -99,6 +105,7 @@ def test_group_index_cannot_exceed_group_count(original_chunk):
         EmbeddingReadyDocument(
             source_chunk_id=original_chunk.chunk_id,
             paper_id=original_chunk.paper_id,
+            chunk_index=original_chunk.chunk_index,
             content="Prepared content.",
             transformation_type="table_row_group",
             group_index=3,
@@ -112,6 +119,7 @@ def test_untransformed_document_cannot_have_multiple_groups(original_chunk):
         EmbeddingReadyDocument(
             source_chunk_id=original_chunk.chunk_id,
             paper_id=original_chunk.paper_id,
+            chunk_index=original_chunk.chunk_index,
             content="Prepared content.",
             group_index=0,
             group_count=2,
@@ -125,6 +133,7 @@ def test_empty_content_is_rejected(original_chunk, invalid_content):
         EmbeddingReadyDocument(
             source_chunk_id=original_chunk.chunk_id,
             paper_id=original_chunk.paper_id,
+            chunk_index=original_chunk.chunk_index,
             content=invalid_content,
             token_count=10,
         )
@@ -136,6 +145,7 @@ def test_invalid_token_count_is_rejected(original_chunk, invalid_token_count):
         EmbeddingReadyDocument(
             source_chunk_id=original_chunk.chunk_id,
             paper_id=original_chunk.paper_id,
+            chunk_index=original_chunk.chunk_index,
             content="Prepared content.",
             token_count=invalid_token_count,
         )
@@ -146,6 +156,7 @@ def test_invalid_page_number_is_rejected(original_chunk):
         EmbeddingReadyDocument(
             source_chunk_id=original_chunk.chunk_id,
             paper_id=original_chunk.paper_id,
+            chunk_index=original_chunk.chunk_index,
             content="Prepared content.",
             page_number=0,
             token_count=10,
@@ -157,6 +168,7 @@ def test_unknown_fields_are_rejected(original_chunk):
         EmbeddingReadyDocument(
             source_chunk_id=original_chunk.chunk_id,
             paper_id=original_chunk.paper_id,
+            chunk_index=original_chunk.chunk_index,
             content="Prepared content.",
             token_count=10,
             unknown_field="unexpected",
@@ -169,6 +181,7 @@ def test_original_chunk_remains_unchanged(original_chunk):
     EmbeddingReadyDocument(
         source_chunk_id=original_chunk.chunk_id,
         paper_id=original_chunk.paper_id,
+        chunk_index=original_chunk.chunk_index,
         content="Transformed embedding representation.",
         page_number=original_chunk.page_number,
         section=original_chunk.section,

@@ -15,6 +15,7 @@ class EmbeddingReadyDocument(BaseModel):
     embedding_id: UUID = Field(default_factory=uuid4)
     source_chunk_id: UUID
     paper_id: UUID
+    chunk_index: int = Field(ge=0)
 
     content: str = Field(min_length=1)
 

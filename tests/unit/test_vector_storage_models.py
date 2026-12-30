@@ -14,6 +14,7 @@ def embedded_document():
     document = EmbeddingReadyDocument(
         source_chunk_id=uuid4(),
         paper_id=uuid4(),
+        chunk_index=46,
         content="Multi-head attention allows parallel attention operations.",
         page_number=4,
         section="3.2 Multi-Head Attention",
@@ -43,6 +44,7 @@ def test_vector_record_preserves_embedding_and_provenance(embedded_document):
     assert record.embedding_id == embedded_document.document.embedding_id
     assert record.source_chunk_id == embedded_document.document.source_chunk_id
     assert record.paper_id == embedded_document.document.paper_id
+    assert record.chunk_index == embedded_document.document.chunk_index
     assert record.content == embedded_document.document.content
     assert record.page_number == 4
     assert record.section == "3.2 Multi-Head Attention"
@@ -73,6 +75,7 @@ def test_metadata_is_chroma_compatible(embedded_document):
     record = VectorRecord.from_embedded_document(embedded_document)
     metadata = record.to_metadata()
     assert metadata["paper_id"] == str(record.paper_id)
+    assert metadata["chunk_index"] == record.chunk_index
     assert metadata["source_chunk_id"] == str(record.source_chunk_id)
     assert metadata["page_number"] == 4
     assert metadata["dimensions"] == 4
@@ -123,6 +126,8 @@ def test_multiple_table_groups_can_share_source_chunk(embedded_document):
     )
     assert first.source_chunk_id == second.source_chunk_id
     assert first.record_id != second.record_id
+    assert first.chunk_index == original.chunk_index
+    assert second.chunk_index == original.chunk_index
     assert first.group_index == 0
     assert second.group_index == 1
 
@@ -133,6 +138,7 @@ def test_invalid_embedding_dimensions_are_rejected(embedded_document):
             embedding_id=uuid4(),
             source_chunk_id=uuid4(),
             paper_id=uuid4(),
+            chunk_index=0,
             content="Test content",
             embedding=[0.1, 0.2],
             model_name="test-model",
@@ -150,6 +156,7 @@ def test_non_finite_embedding_values_are_rejected(embedded_document):
             embedding_id=uuid4(),
             source_chunk_id=uuid4(),
             paper_id=uuid4(),
+            chunk_index=0,
             content="Test content",
             embedding=[0.1, float("nan"), 0.3, 0.4],
             model_name="test-model",
@@ -167,6 +174,7 @@ def test_invalid_source_metadata_json_is_rejected():
             embedding_id=uuid4(),
             source_chunk_id=uuid4(),
             paper_id=uuid4(),
+            chunk_index=0,
             content="Test content",
             embedding=[0.1, 0.2],
             model_name="test-model",
@@ -185,6 +193,7 @@ def test_source_metadata_must_be_json_object():
             embedding_id=uuid4(),
             source_chunk_id=uuid4(),
             paper_id=uuid4(),
+            chunk_index=0,
             content="Test content",
             embedding=[0.1, 0.2],
             model_name="test-model",
@@ -203,6 +212,7 @@ def test_invalid_table_group_metadata_is_rejected():
             embedding_id=uuid4(),
             source_chunk_id=uuid4(),
             paper_id=uuid4(),
+            chunk_index=0,
             content="Test content",
             embedding=[0.1, 0.2],
             model_name="test-model",
@@ -239,3 +249,10 @@ def test_pdf_sha256_is_optional(embedded_document):
 def test_invalid_pdf_sha256_is_rejected(embedded_document, invalid_hash):
     with pytest.raises(ValidationError, match="pdf_sha256"):
         VectorRecord.from_embedded_document(embedded_document, pdf_sha256=invalid_hash)
+
+
+def test_vector_record_preserves_original_chunk_index(embedded_document):
+    embedded_document.document.chunk_index = 46
+    record = VectorRecord.from_embedded_document(embedded_document)
+    assert record.chunk_index == 46
+    assert record.to_metadata()["chunk_index"] == 46

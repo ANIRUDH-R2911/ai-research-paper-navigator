@@ -178,6 +178,7 @@ class ChromaVectorStore:
             embedding_id=UUID(record_id),
             source_chunk_id=UUID(metadata["source_chunk_id"]),
             paper_id=UUID(metadata["paper_id"]),
+            chunk_index=int(metadata["chunk_index"]),
             pdf_sha256=metadata.get("pdf_sha256"),
             content=content,
             embedding=[float(value) for value in embedding],

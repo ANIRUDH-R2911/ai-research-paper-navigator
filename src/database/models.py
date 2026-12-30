@@ -16,6 +16,7 @@ class VectorRecord(BaseModel):
     embedding_id: UUID
     source_chunk_id: UUID
     paper_id: UUID
+    chunk_index: int = Field(ge=0)
     pdf_sha256: str | None = None
 
     content: str = Field(min_length=1)
@@ -70,6 +71,7 @@ class VectorRecord(BaseModel):
             embedding_id=document.embedding_id,
             source_chunk_id=document.source_chunk_id,
             paper_id=document.paper_id,
+            chunk_index=document.chunk_index,
             pdf_sha256=pdf_sha256,
             content=document.content,
             embedding=embedded.embedding,
@@ -96,6 +98,7 @@ class VectorRecord(BaseModel):
         metadata: dict[str, MetadataValue] = {
             "paper_id": str(self.paper_id),
             "source_chunk_id": str(self.source_chunk_id),
+            "chunk_index": self.chunk_index,
             "page_number": self.page_number or 0,
             "section": self.section or "",
             "transformation_type": self.transformation_type,

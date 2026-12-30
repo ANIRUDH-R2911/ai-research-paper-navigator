@@ -75,6 +75,7 @@ def test_query_embedding_and_chroma_retrieval(tmp_path):
         embedding_id=uuid4(),
         source_chunk_id=uuid4(),
         paper_id=paper_id,
+        chunk_index=0,
         content="Transformer attention mechanisms help models focus on relevant tokens.",
         embedding=[1.0, 0.0, 0.0, 0.0],
         model_name="BAAI/bge-small-en-v1.5",

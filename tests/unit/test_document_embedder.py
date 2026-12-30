@@ -37,6 +37,7 @@ def prepared_document():
     return EmbeddingReadyDocument(
         source_chunk_id=uuid4(),
         paper_id=uuid4(),
+        chunk_index=0,
         content="Transformer attention mechanism.",
         page_number=3,
         section="3 Model Architecture",
@@ -85,6 +86,7 @@ def test_embedding_dimension_mismatch_is_rejected(fake_embeddings):
     document = EmbeddingReadyDocument(
         source_chunk_id=uuid4(),
         paper_id=uuid4(),
+        chunk_index=0,
         content="Test content.",
         token_count=5,
     )

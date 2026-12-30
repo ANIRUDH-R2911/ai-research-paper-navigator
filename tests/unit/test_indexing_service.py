@@ -97,6 +97,7 @@ def make_test() -> IndexingTestContext:
     prepared_document = EmbeddingReadyDocument(
         source_chunk_id=chunk.chunk_id,
         paper_id=paper_id,
+        chunk_index=0,
         content=chunk.content,
         page_number=1,
         token_count=10,
