@@ -21,11 +21,13 @@ def test_create_valid_evidence():
     chunk = create_sample_chunk()
     evidence = Evidence(
         chunk=chunk,
+        source_label="[S1]",
         retrieval_rank=1,
         retrieval_score=0.92,
         retrieval_method="semantic",
     )
     assert evidence.chunk == chunk
+    assert evidence.source_label == "[S1]"
     assert evidence.retrieval_rank == 1
     assert evidence.retrieval_score == 0.92
     assert evidence.retrieval_method == "semantic"
@@ -41,6 +43,7 @@ def test_evidence_id_is_generated_uniquely():
 
 def test_optional_retrieval_fields_default_correctly():
     evidence = Evidence(chunk=create_sample_chunk())
+    assert evidence.source_label is None
     assert evidence.retrieval_rank is None
     assert evidence.retrieval_score is None
     assert evidence.retrieval_method is None
@@ -97,3 +100,8 @@ def test_evidence_serialization():
     assert serialized["retrieval_rank"] == 1
     assert serialized["retrieval_method"] == "hybrid"
     assert serialized["chunk"]["content"] == evidence.chunk.content
+
+
+def test_empty_source_label_is_rejected():
+    with pytest.raises(ValidationError):
+        Evidence(chunk=create_sample_chunk(), source_label="")
